@@ -703,6 +703,12 @@ input[type='radio'] { accent-color: #2b659b; }
 .timeline-day-btn { border-radius: 11px; }
 .timeline-employee-row:hover .timeline-employee-name { background: #eaf1f8; }
 
+/* Import */
+#importModal { z-index: 1010; }
+#importInfo { font-weight: 600; overflow-wrap: anywhere; }
+.import-help { margin: 12px 0 12px 20px; font-size: 13px; color: var(--ink-soft); }
+.import-help li { margin-bottom: 4px; }
+
 /* Leaves of a month */
 .modal-content.leaves-modal { max-width: 96vw; width: 1240px; }
 .leaves-head { display: flex; gap: 6px; align-items: center; margin-bottom: 12px; }
@@ -732,6 +738,20 @@ input[type='radio'] { accent-color: #2b659b; }
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Everything in one line on a laptop: words only, the arrows keep their icons */
+@media (min-width: 901px) and (max-width: 1640px) {
+  .toolbar { padding: 8px; gap: 4px; flex-wrap: nowrap; }
+  .toolbar > button .ico,
+  .toolbar-right .ico { display: none; }
+  .toolbar button { padding: 8px 7px; font-size: 12.5px; white-space: nowrap; }
+  .toolbar-nav { gap: 2px; }
+  .toolbar-right { gap: 4px; }
+  #viewRangeDisplay { min-width: 158px; font-size: 0.88rem; }
+}
+@media (min-width: 901px) and (max-width: 1280px) {
+  .toolbar { flex-wrap: wrap; }
 }
 
 @media (max-width: 900px) {

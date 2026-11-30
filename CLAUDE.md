@@ -9,6 +9,7 @@ Greek work schedule management app. **Client-side only** — no build step, no b
 
 ## Critical Rules
 - Do not introduce ES modules, bundlers, or frameworks
+- After changing any `.js` or `.css`, run `node test-planning.js --stamp` (browsers would mix cached and new files)
 - All globals are intentional — do not wrap in IIFEs or modules
 - Do not add a backend or server-side code
 
@@ -135,7 +136,8 @@ All modals are defined inline in `index.html`. Currently active modals:
 6. `timelineModal` — day timeline with drag handlers
 7. `leavesModal` — leaves of a month
 8. `planningModal` — hours, staffing zones, open Sundays
-9. `generatorModal` — weekly generator preview (1–4 weeks)
+9. `importModal` — merge or replace, after `parseStateFile` has accepted the file
+10. `generatorModal` — weekly generator preview (1–4 weeks)
 
 ## Running Locally
 ```bash

@@ -69,7 +69,8 @@ function copyPreviousWeekToCurrentWeek() {
   // weekHolidays for the current week are intentionally NOT copied: they are
   // auto-detected per week (Greek national holidays differ week to week).
 
-  // Leave already entered in the current week stays
+  // Leave belongs to its own dates: the current week's stays, the previous week's is not
+  // copied and leaves the cell as it is
   const onLeave = (vat, ds) => isPaidOrUnpaidAbsence(data.shifts[`${vat}_${ds}`])
 
   const copied = []
@@ -77,7 +78,7 @@ function copyPreviousWeekToCurrentWeek() {
     for (let i = 0; i < 7; i++) {
       const shift = data.shifts[`${emp.vat}_${plusDaysISO(prevWeekKey, i)}`]
       const ds = plusDaysISO(currentWeekKey, i)
-      if (shift && isEmployed(emp, ds) && !onLeave(emp.vat, ds)) copied.push({ vat: emp.vat, dateStr: ds, shift })
+      if (shift && isEmployed(emp, ds) && !isPaidOrUnpaidAbsence(shift) && !onLeave(emp.vat, ds)) copied.push({ vat: emp.vat, dateStr: ds, shift })
     }
   })
   if (!confirmPlanning(copied)) return
@@ -90,7 +91,7 @@ function copyPreviousWeekToCurrentWeek() {
       const dstDate = new Date(currentWeekStart)
       dstDate.setDate(dstDate.getDate() + i)
 
-      if (onLeave(emp.vat, formatDate(dstDate))) continue
+      if (onLeave(emp.vat, formatDate(dstDate)) || onLeave(emp.vat, formatDate(srcDate))) continue
 
       const srcKey = `${emp.vat}_${formatDate(srcDate)}`
       const dstKey = `${emp.vat}_${formatDate(dstDate)}`

@@ -784,14 +784,15 @@ function _schedTabSwitch(name) {
 }
 
 function exportScheduleAsJson() {
-  const json = JSON.stringify(data, null, 2)
+  // The same clean form that is stored
+  const json = JSON.stringify(sanitizeStateForPersist(data), null, 2)
   const blob = new Blob([json], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `eschedule_${new Date().toISOString().slice(0, 10)}.json`
+  a.download = `eschedule_${formatDate(new Date())}.json`
   a.click()
-  URL.revokeObjectURL(url)
+  setTimeout(() => URL.revokeObjectURL(url), 1000) // some browsers read it after the click
 }
 
 function printWeeklySchedule() {

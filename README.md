@@ -31,12 +31,13 @@ python -m http.server
 ## Tests
 
 ```bash
-node test-planning.js
+node test-planning.js           # check
+node test-planning.js --stamp   # before every push: renews the ?v= of the files in index.html
 ```
 
 ## Persistence
 
-Everything stays in the browser, in `localStorage` (`eschedule_state_v1`) and IndexedDB. If the stored data cannot be loaded, nothing is written over it. Keep a backup with **Πρόγραμμα → Αποθήκευση → Λήψη JSON**.
+Everything stays in the browser, in `localStorage` (`eschedule_state_v1`) and IndexedDB. If the stored data cannot be loaded, nothing is written over it. Keep a backup with the **Αποθήκευση** button of the toolbar and bring it back with **Φόρτωση**.
 
 ## File structure
 

@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>eSchedule</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=32946d4d3e">
   <style>
     /* ─── Toolbar ──────────────────────────────────────────────────── */
     .toolbar {
@@ -524,8 +524,8 @@
     }
 
   </style>
-  <link rel="stylesheet" href="theme.css">
-  <script src="xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="theme.css?v=32946d4d3e">
+  <script src="xlsx.full.min.js?v=32946d4d3e"></script>
 </head>
 
 <body>
@@ -557,7 +557,9 @@
 
       <!-- Right actions -->
       <div class="toolbar-right">
-        <button class="btn-secondary" onclick="copyPreviousWeekToCurrentWeek()">⎘ Προηγ.→Τρέχ.</button>
+        <button class="btn-secondary" onclick="exportScheduleAsJson()" title="Αποθήκευση όλων σε αρχείο JSON"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M4 19h16"/></svg>Αποθήκευση</button>
+        <button class="btn-secondary" onclick="importSchedule()" title="Φόρτωση από αρχείο JSON ή XLSX"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.500 8.500L12 4l4.500 4.500M4 19h16"/></svg>Φόρτωση</button>
+        <button class="btn-secondary" onclick="copyPreviousWeekToCurrentWeek()" title="Αντιγραφή της προηγούμενης εβδομάδας (χωρίς άδειες)">⎘ Προηγ.→Τρέχ.</button>
         <button class="btn-danger btn-sm" onclick="resetAllData()" title="Επαναφορά όλων των δεδομένων">🗑</button>
       </div>
     </div>
@@ -720,7 +722,7 @@
       <div class="sched-tab-panel active" id="schedPanel-load">
         <p style="font-size:13px;color:#6b7280;margin-bottom:12px">
           Υποστηριζόμενες μορφές: <strong>JSON</strong> (εξαγωγή eSchedule) ή <strong>XLSX</strong> (μορφή Εργάνη).<br>
-          Η εισαγωγή συγχωνεύει τα δεδομένα με τα υπάρχοντα.
+          Για JSON επιλέγετε συγχώνευση ή αντικατάσταση. Το XLSX συγχωνεύεται.
         </p>
         <div id="schedLoadStatus" style="font-size:12px;color:#6b7280;margin-bottom:10px;min-height:18px"></div>
         <button class="btn-primary" onclick="importSchedule()">📂 Επιλογή αρχείου…</button>
@@ -732,7 +734,7 @@
           Αποθήκευση ολόκληρου του προγράμματος (εργαζόμενοι, βάρδιες, ρυθμίσεις) σε αρχείο JSON.<br>
           Το αρχείο μπορεί να επαναφορτωθεί από την καρτέλα <em>Φόρτωση</em>.
         </p>
-        <button class="btn-primary" onclick="exportScheduleAsJson()">💾 Λήψη JSON</button>
+        <button class="btn-primary" onclick="exportScheduleAsJson()">💾 Αποθήκευση σε JSON</button>
       </div>
 
       <!-- Check tab -->
@@ -821,6 +823,25 @@
     </div>
   </div>
 
+  <!-- What to do with a loaded file -->
+  <div class="modal" id="importModal">
+    <div class="modal-content">
+      <h2>Φόρτωση αρχείου</h2>
+      <p id="importInfo"></p>
+      <p id="importNow" class="hint"></p>
+      <ul class="import-help">
+        <li><b>Συγχώνευση:</b> προστίθεται στα τωρινά. Όπου υπάρχει η ίδια εγγραφή, μένει του αρχείου.</li>
+        <li><b>Αντικατάσταση:</b> τα τωρινά διαγράφονται και μένει μόνο το αρχείο.</li>
+      </ul>
+      <button class="btn-secondary btn-sm" onclick="exportScheduleAsJson()">💾 Αποθήκευση των τωρινών σε JSON πρώτα</button>
+      <div class="modal-buttons">
+        <button class="btn-secondary" onclick="closeModal('importModal')">Ακύρωση</button>
+        <button class="btn-danger" onclick="applyImport(true)">Αντικατάσταση</button>
+        <button class="btn-primary" onclick="applyImport(false)">Συγχώνευση</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Leaves of a month -->
   <div class="modal" id="leavesModal">
     <div class="modal-content leaves-modal">
@@ -860,27 +881,27 @@
   <!-- ═══════════════════════════════════════════════════════════════
      SCRIPTS  (order matters — dependencies first)
      ═══════════════════════════════════════════════════════════════ -->
-  <script src="config.js"></script>
-  <script src="adeies.js"></script>
-  <script src="argies.js"></script>
-  <script src="app-state.js"></script>
-  <script src="date-utils.js"></script>
-  <script src="data-storage.js"></script>
-  <script src="payroll.js"></script>
-  <script src="hours-calc.js"></script>
-  <script src="shift-helpers.js"></script>
-  <script src="employees.js"></script>
-  <script src="shifts.js"></script>
-  <script src="planning.js"></script> <!-- business hours, staffing demand, weekly generator -->
+  <script src="config.js?v=32946d4d3e"></script>
+  <script src="adeies.js?v=32946d4d3e"></script>
+  <script src="argies.js?v=32946d4d3e"></script>
+  <script src="app-state.js?v=32946d4d3e"></script>
+  <script src="date-utils.js?v=32946d4d3e"></script>
+  <script src="data-storage.js?v=32946d4d3e"></script>
+  <script src="payroll.js?v=32946d4d3e"></script>
+  <script src="hours-calc.js?v=32946d4d3e"></script>
+  <script src="shift-helpers.js?v=32946d4d3e"></script>
+  <script src="employees.js?v=32946d4d3e"></script>
+  <script src="shifts.js?v=32946d4d3e"></script>
+  <script src="planning.js?v=32946d4d3e"></script> <!-- business hours, staffing demand, weekly generator -->
 
-  <script src="schedule.js"></script> <!-- provides ensureRestShiftsForWeek, copyPreviousWeekToCurrentWeek -->
-  <script src="timeline.js"></script> <!-- day-level timeline modal + drag handlers -->
-  <script src="import-data.js"></script> <!-- importSchedule / importXlsxScheduleFile / mergeImportedState -->
-  <script src="print-schedule.js"></script>
-  <script src="grid.js"></script> <!-- overrides renderAll() and renderTimeline() -->
-  <script src="selection.js"></script> <!-- multi-cell Ctrl+click selection -->
-  <script src="planning-ui.js"></script> <!-- planning settings + generator preview -->
-  <script src="fx.js"></script> <!-- motion only, wraps the render functions -->
+  <script src="schedule.js?v=32946d4d3e"></script> <!-- provides ensureRestShiftsForWeek, copyPreviousWeekToCurrentWeek -->
+  <script src="timeline.js?v=32946d4d3e"></script> <!-- day-level timeline modal + drag handlers -->
+  <script src="import-data.js?v=32946d4d3e"></script> <!-- importSchedule / importXlsxScheduleFile / mergeImportedState -->
+  <script src="print-schedule.js?v=32946d4d3e"></script>
+  <script src="grid.js?v=32946d4d3e"></script> <!-- overrides renderAll() and renderTimeline() -->
+  <script src="selection.js?v=32946d4d3e"></script> <!-- multi-cell Ctrl+click selection -->
+  <script src="planning-ui.js?v=32946d4d3e"></script> <!-- planning settings + generator preview -->
+  <script src="fx.js?v=32946d4d3e"></script> <!-- motion only, wraps the render functions -->
 
   <script>
     // ─── App Initialisation ────────────────────────────────────────────────

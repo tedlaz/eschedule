@@ -3,6 +3,24 @@ const fs = require('fs')
 const vm = require('vm')
 const assert = require('assert')
 
+// Browsers cache each file on its own, so a new page could meet an old script. Every local
+// file in index.html carries ?v=<hash of all of them>.  node test-planning.js --stamp  renews it.
+const PAGE = `${__dirname}/index.html`
+const ASSET = /((?:src|href)="([\w.-]+\.(?:js|css)))(?:\?v=(\w+))?"/g
+const assets = (html) => [...html.matchAll(ASSET)].map(([, , file, v]) => ({ file, v }))
+const assetsVersion = (html) => {
+  const h = require('crypto').createHash('sha1')
+  // Line endings differ between machines, the version must not
+  assets(html).forEach(({ file }) => h.update(file + fs.readFileSync(__dirname + '/' + file, 'latin1').split('\r\n').join('\n')))
+  return h.digest('hex').slice(0, 10)
+}
+if (process.argv.includes('--stamp')) {
+  const html = fs.readFileSync(PAGE, 'utf8')
+  const v = assetsVersion(html)
+  fs.writeFileSync(PAGE, html.replace(ASSET, (m, start) => start + '?v=' + v + '"'))
+  console.log('stamped', v)
+}
+
 const el = () => ({ classList: { add() {}, remove() {}, toggle() {} }, style: {}, querySelector: () => null })
 const ctx = { console, document: { getElementById: () => null, createElement: el }, alert() {}, XLSX: {} }
 ctx.window = ctx
@@ -222,6 +240,11 @@ const tests = {
     assert.deepStrictEqual([0, 1, 2, 3].map((d) => s[k(d, 1)]), [L, L, L, W])
     assert(!s[k(4, 1)], 'work is replaced as before')
     assert.strictEqual(ctx.asked.length, 1, 'no warning about a shift that is not copied')
+    // Leave of the previous week is not copied, and its cell stays as it was
+    setData({ employees: emps(1), shifts: { [k(0)]: L, [k(1)]: L, [k(2)]: W, [k(1, 1)]: W } })
+    run('currentWeekStart = parseISODateLocal("2026-06-15")')
+    ctx.copyPreviousWeekToCurrentWeek()
+    assert.deepStrictEqual([0, 1, 2].map((d) => plain(run('data').shifts)[k(d, 1)]), [undefined, W, W])
   },
   'several weeks: each continues from the previous one'() {
     const zones = [{ days: [0, 1, 2, 3, 4, 5], start: '09:00', end: '13:00', min: 1 }, { days: [0, 1, 2, 3, 4, 5], start: '17:00', end: '21:00', min: 1 }]
@@ -292,6 +315,11 @@ const tests = {
     // Opening off the quarter
     assert.strictEqual(w(8.75, 16.75, undefined, '10:00', '18:00', { start: 530, end: 1260 }), [530 / 60, 530 / 60 + 8, true].join())
   },
+  'page: files carry the version of their content'() {
+    const html = fs.readFileSync(PAGE, 'utf8')
+    assert(assets(html).length > 20)
+    assert.deepStrictEqual([...new Set(assets(html).map((x) => x.v))], [assetsVersion(html)], 'run: node test-planning.js --stamp')
+  },
   'employee order: move, kept by save and import'() {
     const v = () => run('data').employees.map((e) => e.vat.slice(-1)).join('')
     setData({ employees: emps(4) })
@@ -341,6 +369,28 @@ const tests = {
       ctx.normalizeLoadedState = old.norm
       run('_loadFailed = false')
     }
+  },
+  'json file: round trip, and bad files are refused whole'() {
+    const k = (d) => '100000000_' + dates[d]
+    setData({ companyName: 'Α', employees: emps(2, { leftOn: '2027-01-01', availability: { 0: null } }), planning: planning({ demand: [{ days: [5], start: '10:00', end: '14:00', min: 3 }] }), shifts: { [k(0)]: { ...erg('09:00', '13:00', { start2: '17:00', end2: '21:00', type2: 'ΤΗΛ' }), locked: true }, [k(1)]: { type: 'ΑΔΚΑΝ' }, [k(2)]: { type: 'ΜΕ' } } })
+    const out = plain(ctx.sanitizeStateForPersist(run('data')))
+    const back = plain(ctx.parseStateFile('\uFEFF' + JSON.stringify(out, null, 2), 'f'))
+    for (const f of ['companyName', 'employees', 'shifts', 'planning']) assert.deepStrictEqual(back[f], out[f], f)
+    const no = (x) => assert.throws(() => ctx.parseStateFile(typeof x === 'string' ? x : JSON.stringify(x), 'f'), /δεν άλλαξαν/)
+    no('{oops')
+    no('null')
+    no([])
+    no({})
+    no({ shifts: {} })
+    no({ employees: [{ vat: "1');alert(1)//" }] })
+    no({ employees: [null] })
+    const s = (key, v) => ({ employees: emps(1), shifts: { [key]: v } })
+    no(s(k(0), erg('09:00', '"><img src=x>')))
+    no(s(k(0), { type: '<b>' }))
+    no(s(k(0), null))
+    no(s('100000000_x', { type: 'AN' }))
+    no(s("1'_" + dates[0], { type: 'AN' }))
+    ctx.parseStateFile(JSON.stringify({ employees: emps(1) }), 'f')
   },
   'storage: leave and rest survive in a week without work'() {
     const e = emps(2)

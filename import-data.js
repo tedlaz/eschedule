@@ -46,30 +46,78 @@ function importSchedule() {
       return
     }
 
-    const appendMode = confirm(
-      'Append mode? OK = append/merge with existing data, Cancel = replace with imported data.',
-    )
-
     try {
-      let nextData = appendMode ? normalizeLoadedState(data) : normalizeLoadedState({})
-
-      for (const file of files) {
-        const raw = await file.text()
-        const parsed = JSON.parse(raw)
-        nextData = appendMode ? mergeImportedState(nextData, parsed) : normalizeLoadedState(parsed)
-      }
-
-      data = nextData
-      await clearPersistedState()
-      await saveData()
-      renderAll()
-      alert(appendMode ? 'Data appended successfully!' : 'Schedule imported successfully!')
+      const states = []
+      for (const file of files) states.push(parseStateFile(await file.text(), file.name))
+      openImportModal(files, states)
     } catch (err) {
       console.error(err)
-      alert('Error importing file(s). Please ensure all are valid JSON files.')
+      alert(err.message)
     }
   }
   input.click()
+}
+
+// A file comes from outside: anything that does not look like a schedule is refused whole,
+// before the data in memory is touched. Throws a message for the user.
+function parseStateFile(text, name) {
+  const bad = (why) => new Error(`Το αρχείο «${name}» δεν φορτώθηκε: ${why}. Τα δεδομένα σας δεν άλλαξαν.`)
+  let s
+  try {
+    s = JSON.parse(text.replace(/^\uFEFF/, ''))
+  } catch {
+    throw bad('δεν είναι έγκυρο JSON')
+  }
+  if (!s || !Array.isArray(s.employees)) throw bad('δεν είναι αρχείο προγράμματος eSchedule')
+  if (!s.employees.every((e) => e && /^[\p{L}\p{N}_-]+$/u.test(String(e.vat ?? '')))) throw bad('υπάρχει εργαζόμενος με μη έγκυρο ΑΦΜ')
+  const shifts = s.shifts || {}
+  if (typeof shifts !== 'object' || Array.isArray(shifts)) throw bad('οι βάρδιες δεν διαβάζονται')
+  const time = (t) => isValidTime24h(String(t))
+  for (const [k, v] of Object.entries(shifts)) {
+    const work = ['ΕΡΓ', 'ΤΗΛ'].includes(v?.type)
+    const times = !work || (time(v.start) && time(v.end) && (!(v.start2 && v.end2) || (time(v.start2) && time(v.end2))))
+    if (!/^[\p{L}\p{N}_-]+_\d{4}-\d{2}-\d{2}$/u.test(normalizeShiftKey(k)) || !/^[\p{L}\p{N}_-]+$/u.test(String(v?.type ?? '')) || !times)
+      throw bad(`μη έγκυρη εγγραφή (${k})`)
+  }
+  return normalizeLoadedState(s)
+}
+
+let _importStates = null // what the dialog is asking about
+
+function openImportModal(files, states) {
+  _importStates = states
+  const shifts = states.flatMap((s) => Object.keys(s.shifts))
+  const days = shifts.map((k) => k.slice(-10)).sort()
+  const day = (ds) => formatDisplayDate(parseISODateLocal(ds))
+  const people = new Set(states.flatMap((s) => s.employees.map((e) => String(e.vat)))).size
+  document.getElementById('importInfo').textContent =
+    `${files.map((f) => f.name).join(', ')}: ${people} εργαζόμενοι, ${shifts.length} εγγραφές${days.length ? ` (${day(days[0])} – ${day(days[days.length - 1])})` : ''}`
+  document.getElementById('importNow').textContent = `Τώρα υπάρχουν: ${data.employees.length} εργαζόμενοι, ${Object.keys(data.shifts).length} εγγραφές.`
+  document.getElementById('importModal').classList.add('active')
+}
+
+async function applyImport(replace) {
+  if (!_importStates) return
+  // Several files are joined in both cases
+  let next = replace ? _importStates[0] : normalizeLoadedState(data)
+  for (const s of replace ? _importStates.slice(1) : _importStates) next = mergeImportedState(next, s)
+  const days = _importStates.flatMap((s) => Object.keys(s.shifts).map((k) => k.slice(-10))).sort()
+  _importStates = null
+  if (replace) _loadFailed = false // a chosen file takes the place of what could not be read
+  data = next
+  selectedCells = []
+  _generatorUndo = null
+  // Show a week that has something, the last one when the current view has nothing
+  const shown = Array.from({ length: 7 }, (_, i) => plusDaysISO(formatDate(viewStart || new Date()), i))
+  if (days.length && !days.some((d) => shown.includes(d))) {
+    currentWeekStart = getMonday(parseISODateLocal(days[days.length - 1]))
+    viewStart = new Date(currentWeekStart)
+  }
+  await saveData()
+  closeModal('importModal')
+  closeModal('scheduleModal')
+  updateSelectionUI()
+  renderAll()
 }
 
 async function importXlsxScheduleFile(file) {
