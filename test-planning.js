@@ -209,6 +209,20 @@ const tests = {
     assert.deepStrictEqual(plain(run('data').shifts['100000000_2026-06-16']), erg('10:00', '18:00'))
     assert(run('data').shifts[k(1)].locked)
   },
+  'week copy: leave of the current week stays'() {
+    const k = (d, w = 0) => '100000000_' + ctx.plusDaysISO(dates[d], 7 * w)
+    const L = { type: 'ΑΔΚΑΝ', reason: 'x' }
+    const W = erg('09:00', '17:00')
+    // On a day that had work, on one that had rest, on one that was empty
+    setData({ employees: emps(1, { availability: { 0: null } }), planning: planning(), shifts: { [k(0)]: W, [k(1)]: { type: 'AN' }, [k(3)]: W, [k(0, 1)]: L, [k(1, 1)]: L, [k(2, 1)]: L, [k(4, 1)]: W } })
+    run('currentWeekStart = parseISODateLocal("2026-06-15")')
+    ctx.asked.length = 0
+    ctx.copyPreviousWeekToCurrentWeek()
+    const s = plain(run('data').shifts)
+    assert.deepStrictEqual([0, 1, 2, 3].map((d) => s[k(d, 1)]), [L, L, L, W])
+    assert(!s[k(4, 1)], 'work is replaced as before')
+    assert.strictEqual(ctx.asked.length, 1, 'no warning about a shift that is not copied')
+  },
   'several weeks: each continues from the previous one'() {
     const zones = [{ days: [0, 1, 2, 3, 4, 5], start: '09:00', end: '13:00', min: 1 }, { days: [0, 1, 2, 3, 4, 5], start: '17:00', end: '21:00', min: 1 }]
     setData({ employees: emps(4), planning: planning({ demand: zones }) })
