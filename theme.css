@@ -1,0 +1,742 @@
+/* theme.css — look and motion. Loaded last; removing it and fx.js leaves a working app. */
+
+:root {
+  --ink: #1b2a3d;
+  --ink-soft: #536276;
+  --line: #dde4ec;
+  --navy: #1f3a5f;
+  --brand: #2b659b;
+  --tint: #eaf1f8;
+  --work: #2f6ea8;
+  --tel: #24736f;
+  --holiday: #93581a;
+  --spring: cubic-bezier(0.34, 1.2, 0.64, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ─── Page ─────────────────────────────────────────────────────── */
+body {
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink);
+  background: #e9eef4;
+  padding: 18px 22px 28px;
+}
+
+.container { max-width: 1680px; }
+
+.page-header {
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+h1 {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--navy);
+  text-shadow: none;
+}
+
+.company-name {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-soft);
+  border-left-color: #b9c6d4;
+  border-radius: 0 10px 10px 0;
+  text-shadow: none;
+  transition: background 0.2s;
+}
+
+.company-name:hover {
+  text-decoration: none;
+  color: var(--ink);
+  background: #dde6ef;
+}
+
+.company-name-placeholder { color: var(--ink-soft); }
+.company-name-input { color: var(--ink); background: #fff; border-color: #b9c6d4; }
+
+/* ─── Toolbar ──────────────────────────────────────────────────── */
+.toolbar {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 4px 14px rgba(20, 38, 60, 0.08);
+}
+
+#viewRangeDisplay {
+  min-width: 176px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  border-radius: 11px;
+  transition: transform 0.22s var(--spring), box-shadow 0.22s var(--ease), background-color 0.18s, color 0.18s, filter 0.18s;
+}
+
+button:active { transform: scale(0.96); }
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.del-emp:focus-visible {
+  outline: 3px solid #7fa8cf;
+  outline-offset: 2px;
+}
+
+.btn-secondary {
+  background: #eef2f6;
+  color: #2d3e52;
+}
+
+.btn-secondary:hover {
+  background: #dfe8f1;
+  color: #1f3a5f;
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: none;
+}
+
+.btn-primary:hover {
+  background: #235480;
+  box-shadow: 0 4px 12px rgba(43, 101, 155, 0.28);
+  transform: translateY(-1px);
+}
+
+.btn-danger {
+  background: #fee2e6;
+  color: #b4142f;
+}
+
+.btn-danger:hover {
+  background: #fecdd5;
+  color: #8f0f25;
+}
+
+.toolbar { gap: 6px; }
+.toolbar-nav { gap: 3px; }
+
+.toolbar button {
+  padding: 8px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.toolbar button:hover { transform: translateY(-2px); }
+.toolbar button:active { transform: scale(0.96); }
+
+.ico {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.35s var(--spring);
+}
+
+.toolbar button:hover .ico { transform: scale(1.15) rotate(-6deg); }
+.toolbar-nav button:hover .ico { transform: scale(1.2); }
+
+.toolbar .btn-magic,
+.toolbar .btn-magic:hover {
+  background: var(--navy);
+  color: #fff;
+}
+
+.toolbar .btn-magic:hover { background: #2a4d7c; }
+
+#selectionActions {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(20, 38, 60, 0.22);
+  animation: rise 0.35s var(--ease);
+}
+
+/* ─── Week grid ────────────────────────────────────────────────── */
+.grid-wrapper {
+  position: relative;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(20, 38, 60, 0.13);
+}
+
+#scheduleTable th,
+#scheduleTable td { border-color: var(--line); }
+
+#scheduleTable th {
+  padding: 9px 4px 7px;
+  border-top: 0;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  background: var(--navy);
+  color: #fff;
+  transition: filter 0.2s, background-color 0.2s;
+}
+
+#scheduleTable th:hover { filter: brightness(1.18); }
+
+#scheduleTable th.sunday-header { background: #7d5420; }
+#scheduleTable th.holiday-header { background: #7a3b52; }
+
+#scheduleTable th.today-header {
+  background: #fff;
+  color: var(--navy);
+  box-shadow: inset 0 4px var(--work);
+}
+
+.day-abbrev {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.day-date {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.95;
+}
+
+.day-hours { font-variant-numeric: tabular-nums; }
+
+#scheduleTable td:not(:last-child) { border-right-color: #8a9bb0; }
+
+#scheduleTable td.day-cell,
+#scheduleTable td.emp-name-cell { border-top: 2px solid #c3cfdc; }
+
+#scheduleTable td.emp-name-cell {
+  position: relative;
+  padding: 8px;
+  background: #f9fbfd;
+  transition: background-color 0.2s;
+}
+
+#scheduleTable td.day-cell {
+  padding: 4px 0;
+  vertical-align: middle;
+}
+
+.bar-wrap:last-child { margin-bottom: 0; }
+
+td.day-cell:where(:nth-child(odd)) { background-color: #f7fafc; }
+#scheduleTable td.day-total:nth-child(odd):not(.day-total-short):not(:first-child) { background: #f7fafc; }
+
+#scheduleTable tr.employee-row:hover > td.emp-name-cell { background: #eaf1f8; }
+#scheduleTable td.day-cell:hover:not(.closed-day):not(.cell-selected) { background-color: #eaf1f8; }
+
+#scheduleTable td.closed-day {
+  background: repeating-linear-gradient(135deg, #f1f4f7 0 8px, #e8edf2 8px 16px);
+}
+
+/* Person */
+.emp-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.emp-line > div:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Initials inside a ring of hours worked against the contract */
+.avatar {
+  --ring: var(--work);
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--ring) calc(var(--done) * 1%), #dfe6ee 0);
+  transition: transform 0.35s var(--spring);
+}
+
+.avatar.danger { --ring: #dc2626; }
+.avatar.warning { --ring: #f59e0b; }
+
+.avatar span {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  background: #4a6078;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+tr.employee-row:hover .avatar { transform: scale(1.1) rotate(-4deg); }
+
+.emp-name {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.week-stats {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+}
+
+.del-emp {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  opacity: 0;
+  transition: opacity 0.15s, transform 0.2s var(--spring);
+}
+
+tr.employee-row:hover .del-emp,
+td.emp-name-cell:focus-within .del-emp { opacity: 1; }
+.del-emp:hover { transform: scale(1.3); }
+
+@media (hover: none) {
+  .del-emp { opacity: 1; }
+}
+
+/* ─── Shift bars: one flat colour each ─────────────────────────── */
+#scheduleTable .bar { height: 28px; }
+#scheduleTable .seg { line-height: 28px; }
+
+.seg-work,
+.seg-tel,
+.seg-holiday {
+  background: var(--work);
+  border-radius: 6px;
+  box-shadow: none;
+  transition: background-color 0.18s;
+}
+
+.seg-tel { background: var(--tel); }
+.seg-holiday { background: var(--holiday); }
+
+.seg-drag:hover { filter: brightness(1.1); }
+
+.seg-work > .seg-lbl,
+.seg-tel > .seg-lbl,
+.seg-holiday > .seg-lbl,
+.seg-work > .seg-hours,
+.seg-tel > .seg-hours,
+.seg-holiday > .seg-hours {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-lbl-out { color: var(--ink); }
+
+#scheduleTable .seg .drag-handle:hover { background: rgba(255, 255, 255, 0.4); }
+
+#scheduleTable .seg.dragging {
+  opacity: 1;
+  filter: brightness(1.1);
+}
+
+/* A shift carried to another cell */
+.carry-ghost {
+  position: fixed;
+  z-index: 3000;
+  transform: translate(-50%, -50%);
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: var(--work);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(20, 38, 60, 0.35);
+  pointer-events: none;
+}
+.carry-ghost.carry-copy::after { content: ' ＋'; }
+#scheduleTable td.carry-from { opacity: 0.5; }
+#scheduleTable td.carry-to { outline: 3px solid var(--work); outline-offset: -3px; }
+#scheduleTable td.carry-no { outline: 3px solid #dc2626; outline-offset: -3px; cursor: not-allowed; }
+
+/* Held by the wall */
+.at-wall,
+.at-wall * { cursor: not-allowed !important; }
+
+.seg-over {
+  height: 6px;
+}
+
+.seg-over .timeline-segment { border-top: 1px solid #fff; }
+
+.bar-rest .bar-lbl,
+.bar-empty .bar-lbl {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #e9eef4;
+  color: #4c5c70;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.bar-empty .bar-holiday-lbl {
+  background: #fce7f3;
+  color: #9d174d;
+}
+
+.gap-badge { border-radius: 6px; }
+
+/* Footer */
+#scheduleTable td.day-total {
+  padding: 7px 0 5px;
+  border-top: 3px solid #c3cfdc;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+#scheduleTable td.day-total b { color: var(--ink); }
+
+#scheduleTable td.day-total-short {
+  background: #fff1f3;
+  color: #9f1239;
+}
+
+#scheduleTable td.day-total-short b { color: #9f1239; }
+
+.day-short {
+  display: inline-block;
+  animation: attention 2.6s ease-in-out infinite;
+}
+
+@keyframes attention {
+  0%, 82%, 100% { transform: none; }
+  87% { transform: rotate(-14deg) scale(1.2); }
+  94% { transform: rotate(12deg) scale(1.2); }
+}
+
+#scheduleTable .day-staff .staff-count-cell {
+  border-right: 1px solid #fff;
+  border-radius: 3px;
+}
+
+.staff-count-cell.good { background: #d5f5e8; color: #05603f; }
+.staff-count-cell.medium { background: #fdf0cf; color: #85500a; }
+.staff-count-cell.low { background: #fdd8df; color: #a4122f; }
+
+#scheduleTable caption.timeline-legend {
+  padding: 10px 16px 12px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 20px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 4px;
+  vertical-align: -1px;
+}
+
+.timeline-legend-item i { border-radius: 4px; }
+
+/* Now: a line of light through today's column, moved by fx.js */
+.now-line {
+  position: absolute;
+  z-index: 5;
+  width: 2px;
+  margin-left: -1px;
+  background: #2f6ea8;
+  box-shadow: 0 0 10px 1px rgba(47, 110, 168, 0.7);
+  pointer-events: none;
+}
+
+.now-line::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2f6ea8;
+  animation: pulse 2s ease-out infinite;
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(47, 110, 168, 0.75); }
+  100% { box-shadow: 0 0 0 14px rgba(47, 110, 168, 0); }
+}
+
+/* ─── Motion on the grid (classes set by fx.js, once per change) ── */
+#scheduleTable.enter .bar-work .seg {
+  animation: unfold 0.55s var(--ease) backwards;
+  animation-delay: calc(var(--col, 0) * 45ms + var(--row, 0) * 22ms);
+  transform-origin: left;
+}
+
+#scheduleTable.enter.from-left .bar-work .seg { transform-origin: right; }
+
+#scheduleTable.enter thead th > div { animation: drop-in 0.4s var(--ease) backwards; }
+#scheduleTable.enter .avatar { animation: pop-in 0.5s var(--spring) backwards; animation-delay: calc(var(--row, 0) * 28ms); }
+
+@keyframes unfold {
+  from { clip-path: inset(0 100% 0 0 round 8px); opacity: 0.2; }
+  to { clip-path: inset(0 0 0 0 round 8px); opacity: 1; }
+}
+
+#scheduleTable.from-left .bar-work .seg { animation-name: unfold-left !important; }
+
+@keyframes unfold-left {
+  from { clip-path: inset(0 0 0 100% round 8px); opacity: 0.2; }
+  to { clip-path: inset(0 0 0 0 round 8px); opacity: 1; }
+}
+
+@keyframes drop-in {
+  from { transform: translateY(-8px); opacity: 0; }
+}
+
+@keyframes pop-in {
+  from { transform: scale(0.4); opacity: 0; }
+}
+
+@keyframes rise {
+  from { transform: translateY(10px); opacity: 0; }
+}
+
+/* A cell that has just changed */
+td.day-cell.cell-changed .bar {
+  animation: changed 0.6s var(--spring) backwards;
+  animation-delay: var(--wait, 0ms);
+}
+
+/* Joined days fade together: moving them apart would break the bar */
+td.day-cell.run-cell.cell-changed .bar { animation: fade 0.4s; }
+
+@keyframes changed {
+  from { transform: scale(0.82) translateY(4px); opacity: 0; filter: brightness(1.5); }
+}
+
+#scheduleTable tr.row-drop-before > td { box-shadow: inset 0 4px #2f6ea8; }
+#scheduleTable tr.row-drop-after > td { box-shadow: inset 0 -4px #2f6ea8; }
+
+/* ─── Dialogs ──────────────────────────────────────────────────── */
+.modal {
+  background: rgba(20, 38, 60, 0.55);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s, display 0.18s allow-discrete;
+}
+
+.modal.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-content {
+  border-radius: 12px;
+  box-shadow: 0 32px 90px rgba(20, 38, 60, 0.5);
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.2s var(--ease);
+}
+
+.modal.active .modal-content { transform: none; }
+
+@starting-style {
+  .modal.active { opacity: 0; }
+  .modal.active .modal-content { transform: translateY(14px) scale(0.97); }
+}
+
+.modal-content h2 {
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.form-group label { color: var(--ink-soft); }
+.hint { color: var(--ink-soft); }
+
+.form-group input:not([type='checkbox']):not([type='radio']),
+.form-group select,
+.form-group textarea,
+.plan-modal select,
+.plan-modal input[type='text'],
+.plan-modal input[type='number'],
+.plan-modal input[type='date'] {
+  border: 1.5px solid #c3cfdc;
+  border-radius: 10px;
+  color: var(--ink);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.plan-modal input[type]:focus,
+.plan-modal select:focus {
+  outline: none;
+  border-color: #2f6ea8;
+  box-shadow: 0 0 0 4px rgba(43, 101, 155, 0.16);
+}
+
+.plan-modal input.plan-invalid {
+  border-color: #dc2626;
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+input[type='checkbox'],
+input[type='radio'] { accent-color: #2b659b; }
+
+.sched-tabs { border-bottom-color: var(--line); }
+
+.sched-tab-btn {
+  color: var(--ink-soft);
+  border-radius: 11px 11px 0 0;
+}
+
+.sched-tab-btn:hover {
+  background: #f1f6fb;
+  color: #1f3a5f;
+}
+
+.sched-tab-btn.active {
+  color: #235480;
+  background: #eaf1f8;
+  border-bottom-color: #2f6ea8;
+}
+
+.sched-tab-panel.active { animation: fade 0.28s; }
+
+/* Opacity only: controls must not move under the pointer */
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+.emp-list-item {
+  padding: 10px;
+  border-radius: 12px;
+  border-bottom-color: var(--line);
+  transition: background-color 0.15s;
+}
+
+.emp-list-item:hover { background: #f1f6fb; }
+
+/* Planning */
+.plan-modal .plan-card {
+  border-color: var(--line);
+  border-radius: 12px;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.plan-modal .plan-card:hover,
+.plan-modal .plan-card:focus-within {
+  border-color: #a9c4de;
+  box-shadow: 0 8px 24px rgba(43, 101, 155, 0.12);
+}
+
+.plan-schedule {
+  border-color: var(--line);
+  border-radius: 12px;
+}
+
+.plan-schedule.active {
+  border-color: #2f6ea8;
+  background: #f1f6fb;
+}
+
+.plan-schedule:hover { transform: translateY(-2px); }
+.plan-add { border-color: #a9bfd4; border-radius: 12px; color: #235480; }
+.plan-add:hover { background: #f1f6fb; }
+.plan-chip { border-radius: 10px; border-color: #c3cfdc; }
+.plan-chip.active { background: #2b659b; border-color: #2b659b; }
+.plan-bar,
+.plan-seg { border-radius: 8px; }
+.plan-seg { transition: left 0.35s var(--ease), width 0.35s var(--ease); }
+.plan-seg-open { background: var(--tel); }
+.plan-seg-demand { background: var(--work); }
+
+/* Generator preview */
+.gen-table tbody tr { animation: rise 0.35s var(--ease) backwards; }
+.gen-table tbody tr:nth-child(2) { animation-delay: 40ms; }
+.gen-table tbody tr:nth-child(3) { animation-delay: 80ms; }
+.gen-table tbody tr:nth-child(4) { animation-delay: 120ms; }
+.gen-table tbody tr:nth-child(n + 5) { animation-delay: 160ms; }
+
+/* Day popup */
+.timeline-grid {
+  border-radius: 12px;
+  background: var(--line);
+}
+
+.timeline-corner,
+.staff-count-label { background: #1f3a5f; }
+.timeline-hours-header { background: var(--navy); }
+.timeline-hours-header .timeline-hour-label { background: transparent; }
+/* Same colour as the week grid; overtime keeps its own */
+.timeline-shift-bar[data-employee-id] { background: var(--work); border-radius: 6px; }
+
+.timeline-shift-bar[data-employee-id] .seg-within { background: none !important; }
+.legend-within i { background: var(--work) !important; }
+.timeline-close-label { background: transparent; }
+.timeline-legend { background: #f9fbfd; color: var(--ink-soft); }
+.timeline-employee-name { background: #f9fbfd; color: var(--ink); }
+.timeline-hour-cell { border-right-color: #edf1f5; }
+.timeline-hour-cell.business-open { background: #fff; }
+.timeline-hour-cell.business-closed { background: #f1f4f7; }
+.timeline-hour-cell.night-hour { background: #e8eef5 !important; }
+.timeline-shift-bar { border-radius: 8px; transition: filter 0.18s, box-shadow 0.18s; }
+.timeline-shift-bar:hover { filter: brightness(1.08); box-shadow: 0 4px 14px rgba(20, 38, 60, 0.3); }
+.timeline-day-btn { border-radius: 11px; }
+.timeline-employee-row:hover .timeline-employee-name { background: #eaf1f8; }
+
+/* Leaves of a month */
+.modal-content.leaves-modal { max-width: 96vw; width: 1240px; }
+.leaves-head { display: flex; gap: 6px; align-items: center; margin-bottom: 12px; }
+.leaves-head h2 { flex: 1; margin: 0; }
+#leavesBody { overflow: auto hidden; padding-bottom: 1px; }
+.leaves { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.leaves th,
+.leaves td { border: 1px solid var(--line); padding: 0; text-align: center; height: 30px; min-width: 24px; }
+.leaves th { background: #f1f4f7; color: var(--ink-soft); font-weight: 600; }
+.leaves th:first-child { text-align: left; padding: 0 10px; white-space: nowrap; color: var(--ink); }
+.leaves .leave-off { background: #f1f4f7; }
+.leaves td button { width: 100%; height: 100%; padding: 0; border-radius: 0; background: none; font-size: 11px; }
+.leaves td button:hover { background: var(--tint); }
+.leaves .leave-annual button { background: #cfe8d6; }
+.leaves .leave-paid button { background: #cfdff0; }
+.leaves .leave-unpaid button { background: #f5ddc2; }
+.leaves .leave-sum { padding: 0 8px; text-align: left; white-space: nowrap; }
+.gen-sep { border: 0; border-top: 2px solid var(--line); margin: 14px 0; }
+#generatorPreview progress { width: 100%; accent-color: var(--work); }
+.emp-left-title { margin: 16px 0 4px; font-size: 13px; color: var(--ink-soft); }
+
+/* ─── Calm for whoever asks for it ─────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  body { padding: 10px; }
+  .company-name { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  .avatar { display: none; }
+  .toolbar-nav { flex-wrap: wrap; order: -1; width: 100%; justify-content: center; }
+}

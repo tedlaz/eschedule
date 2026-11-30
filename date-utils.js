@@ -57,41 +57,9 @@ function getHolidaysForWeek() {
   return data.weekHolidays[weekKey]
 }
 
-function isDayHolidayOrSunday(dayIndex) {
-  const holidays = getHolidaysForWeek()
-  return dayIndex === 6 || holidays.includes(dayIndex) // 6 = Sunday (Κυριακή)
-}
-
 function getRestDaysForEmployee(employeeId) {
-  return [5, 6] // Global default: Saturday, Sunday
-}
-
-function getWorkingHours(source, fallback = 40) {
-  return Number(source?.weekWorkingHours ?? source?.workingHours ?? fallback) || fallback
-}
-
-function getEmployeeWeekSettings(employeeId) {
   const emp = data.employees.find((e) => String(e.vat) === String(employeeId))
-  return { workingHours: Number(emp?.weekWorkingHours ?? 40) }
-}
-
-// Helper: check if a time range spans overnight (end is next day)
-function isOvernightRange(startTime, endTime) {
-  const [sh, sm] = startTime.split(':').map(Number)
-  const [eh, em] = endTime.split(':').map(Number)
-  const startMin = sh * 60 + sm
-  const endMin = eh * 60 + em
-  return endMin <= startMin
-}
-
-// Helper: get effective end hour (adds 24 if overnight) for timeline/calculations
-function getEffectiveEndHour(startTime, endTime) {
-  const [sh, sm] = startTime.split(':').map(Number)
-  const [eh, em] = endTime.split(':').map(Number)
-  let endDecimal = eh + em / 60
-  const startDecimal = sh + sm / 60
-  if (endDecimal <= startDecimal) endDecimal += 24
-  return endDecimal
+  return emp?.restDays || [5, 6] // default: Saturday, Sunday; [] = rotating rest days
 }
 
 function parseISODateLocal(dateStr) {
@@ -113,61 +81,7 @@ function getWeekKeyFromDateStr(dateStr) {
   return formatISODateLocal(d)
 }
 
-function aggregateWeeklyFromDaily(dailyMap) {
-  const weekly = {}
-  Object.entries(dailyMap || {}).forEach(([dayStr, hours]) => {
-    const wk = getWeekKeyFromDateStr(dayStr)
-    weekly[wk] = (weekly[wk] || 0) + Number(hours || 0)
-  })
-  Object.keys(weekly).forEach((k) => {
-    weekly[k] = Math.round(weekly[k] * 100) / 100
-  })
-  return weekly
-}
-
-function currentMonthValue() {
-  const now = new Date()
-  const m = String(now.getMonth() + 1).padStart(2, '0')
-  return `${now.getFullYear()}-${m}`
-}
-
-function getPayrollMonthFilterValue() {
-  const el = document.getElementById('payrollMonthFilter')
-  const raw = String(el?.value || '').trim()
-  if (/^\d{4}-\d{2}$/.test(raw)) return raw
-  const alt = raw.replace('/', '-').replace('.', '-').slice(0, 7)
-  if (/^\d{4}-\d{2}$/.test(alt)) return alt
-  return ''
-}
-
-async function openPayrollModal() {
-  const employeeSelect = document.getElementById('payrollEmployeeFilter')
-  employeeSelect.innerHTML = ''
-  data.employees.forEach((emp) => {
-    const opt = document.createElement('option')
-    opt.value = String(emp.vat)
-    opt.textContent = `${employeeLabel(emp)}${emp.vat ? ' (' + emp.vat + ')' : ''}`
-    employeeSelect.appendChild(opt)
-  })
-  if (data.employees.length > 0) employeeSelect.value = String(data.employees[0].vat)
-
-  const monthInput = document.getElementById('payrollMonthFilter')
-  if (!monthInput.value) monthInput.value = currentMonthValue()
-  // Firefox fallback: when month picker support is partial/missing, allow typed YYYY-MM
-  if (monthInput.type !== 'month') {
-    monthInput.placeholder = 'YYYY-MM'
-    monthInput.pattern = '\\d{4}-\\d{2}'
-    if (!monthInput.value) monthInput.value = currentMonthValue()
-  }
-  monthInput.oninput = () => renderPayrollSummary()
-  monthInput.onchange = () => renderPayrollSummary()
-
-  document.getElementById('payrollModal').classList.add('active')
-  await renderPayrollSummary()
-}
-
-
-function normalizeCardDate(value) {
+function normalizeDateInput(value) {
   // Excel serial date number (e.g. 46055 → 2026-02-02)
   if (typeof value === 'number' && value > 30000 && value < 100000) {
     const d = new Date(Date.UTC(1899, 11, 30 + value))
@@ -204,4 +118,3 @@ function normalizeCardDate(value) {
   }
   return s.slice(0, 10)
 }
-

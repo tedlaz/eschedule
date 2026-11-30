@@ -10,6 +10,7 @@ function openEmployeeModal(employeeId = null) {
     document.getElementById('employeeVat').value = emp.vat || ''
     document.getElementById('employeeWeekHours').value = emp.weekWorkingHours || 40
     document.getElementById('employeeWeekDays').value = emp.weekWorkingDays || 5
+    fillEmployeePlanningFields(emp)
   } else {
     title.textContent = 'Προσθήκη Εργαζομένου'
     document.getElementById('editEmployeeId').value = ''
@@ -17,6 +18,7 @@ function openEmployeeModal(employeeId = null) {
     document.getElementById('employeeVat').value = ''
     document.getElementById('employeeWeekHours').value = 40
     document.getElementById('employeeWeekDays').value = 5
+    fillEmployeePlanningFields(null)
   }
 
   modal.classList.add('active')
@@ -45,6 +47,13 @@ function saveEmployee() {
     return
   }
 
+  const planning = readEmployeePlanningFields(weekWorkingDays)
+  if (planning.error) {
+    alert(planning.error)
+    return
+  }
+  if (editId && planning.fields.leftOn && !_clearAfterLeaving(String(editId), planning.fields.leftOn)) return
+
   if (editId) {
     const oldId = String(editId)
     const emp = data.employees.find((e) => String(e.vat) === oldId)
@@ -66,12 +75,14 @@ function saveEmployee() {
     emp.nickName = nickName
     emp.weekWorkingHours = weekWorkingHours
     emp.weekWorkingDays = weekWorkingDays
+    applyEmployeePlanningFields(emp, planning.fields)
   } else {
     data.employees.push({
       vat,
       nickName,
       weekWorkingHours,
       weekWorkingDays,
+      ...planning.fields,
     })
   }
 
@@ -80,8 +91,27 @@ function saveEmployee() {
   renderAll()
 }
 
+// Rest after the last day goes silently, anything else is asked. false = the user backed out
+function _clearAfterLeaving(vat, leftOn) {
+  const after = Object.keys(data.shifts).filter((k) => k.startsWith(`${vat}_`) && k.slice(vat.length + 1) > leftOn)
+  const real = after.filter((k) => isWorkingType(data.shifts[k]) || isPaidOrUnpaidAbsence(data.shifts[k]))
+  if (real.length && !confirm(`Υπάρχουν ${real.length} βάρδιες ή άδειες μετά την αποχώρηση και θα διαγραφούν. Να συνεχίσω;`)) return false
+  after.forEach((k) => delete data.shifts[k])
+  return true
+}
+
+function restoreEmployee(vat) {
+  const emp = data.employees.find((e) => String(e.vat) === String(vat))
+  if (!emp) return
+  delete emp.leftOn
+  saveData()
+  renderAll()
+  renderEmployeeList()
+}
+
 function deleteEmployee(employeeId) {
-  if (!confirm('Διαγραφή εργαζομένου;')) return
+  const n = Object.keys(data.shifts).filter((k) => k.startsWith(`${employeeId}_`)).length
+  if (!confirm(`Διαγραφή εργαζομένου;${n ? `\n\nΘα χαθούν ${n} εγγραφές του προγράμματος. Αν αποχώρησε, προτιμήστε την «Αποχώρηση» στη φόρμα του: κρατά το ιστορικό.` : ''}`)) return
 
   data.employees = data.employees.filter((e) => String(e.vat) !== String(employeeId))
 

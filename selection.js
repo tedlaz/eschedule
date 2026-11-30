@@ -1,6 +1,6 @@
 function handleCellClick(event, employeeId, dateStr) {
-  // Check if Ctrl/Cmd is held or multi-select mode is on
-  if (event.ctrlKey || event.metaKey || isMultiSelectMode) {
+  // Ctrl/Cmd selects more cells
+  if (event.ctrlKey || event.metaKey) {
     toggleCellSelection(employeeId, dateStr)
   } else {
     // Normal click - if cells are selected, open modal for them
@@ -42,19 +42,6 @@ function clearSelection() {
   renderGrid()
 }
 
-function toggleMultiSelectMode() {
-  isMultiSelectMode = !isMultiSelectMode
-  const btn = document.getElementById('multiSelectBtn')
-  if (btn) {
-    btn.classList.toggle('btn-active', isMultiSelectMode)
-    btn.textContent = isMultiSelectMode ? '✓' : '☐'
-  }
-  if (!isMultiSelectMode) {
-    // Optionally clear selection when exiting mode
-    // clearSelection()
-  }
-}
-
 function updateSelectionUI() {
   const container = document.getElementById('selectionActions')
   if (!container) return
@@ -88,6 +75,7 @@ function openShiftModalForSelection() {
 
   // Set default values
   document.getElementById('shiftType').value = 'ΕΡΓ'
+  document.getElementById('shiftLocked').checked = false
   document.getElementById('shiftStart').value = '09:00'
   document.getElementById('shiftEnd').value = '17:00'
   document.getElementById('hasSecondShift').checked = false
@@ -101,4 +89,3 @@ function openShiftModalForSelection() {
   toggleShiftFields()
   modal.classList.add('active')
 }
-

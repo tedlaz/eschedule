@@ -4,6 +4,15 @@ function openShiftModal(employeeId, dateStr) {
   document.getElementById('shiftDate').value = dateStr
 
   const shift = data.shifts[`${employeeId}_${dateStr}`]
+  const emp = data.employees.find((e) => String(e.vat) === String(employeeId))
+  modal.querySelector('h2').textContent = `✏ ${employeeLabel(emp) || employeeId} · ${formatDisplayDate(parseISODateLocal(dateStr))}`
+  // Hours offered when the cell has none (empty, rest, absence) and becomes work
+  const suggested = emp ? candidateShifts(emp, dateStr)[0] : null
+  document.getElementById('shiftLocked').checked = !!shift?.locked
+  if (!isWorkingType(shift)) {
+    document.getElementById('shiftStart').value = suggested?.start || '09:00'
+    document.getElementById('shiftEnd').value = suggested?.end || '17:00'
+  }
 
   if (shift) {
     document.getElementById('shiftType').value = shift.type
@@ -29,11 +38,13 @@ function openShiftModal(employeeId, dateStr) {
     const dayIndex = dayOfWeek === 0 ? 6 : dayOfWeek - 1
 
     if (restDays.includes(dayIndex)) {
-      document.getElementById('shiftType').value = 'rest'
+      document.getElementById('shiftType').value = 'AN'
+      document.getElementById('hasSecondShift').checked = false
+      document.getElementById('shiftStart2').value = ''
+      document.getElementById('shiftEnd2').value = ''
+      toggleSecondShiftFields()
     } else {
-      document.getElementById('shiftType').value = 'working'
-      document.getElementById('shiftStart').value = '09:00'
-      document.getElementById('shiftEnd').value = '17:00'
+      document.getElementById('shiftType').value = 'ΕΡΓ'
       document.getElementById('hasSecondShift').checked = false
       document.getElementById('shiftStart2').value = ''
       document.getElementById('shiftEnd2').value = ''
@@ -50,6 +61,8 @@ function toggleShiftFields() {
   const shiftType = document.getElementById('shiftType').value
   const workingFields = document.getElementById('workingShiftFields')
   const absenceReason = document.getElementById('absenceReasonGroup')
+  // Leave is never touched by the generator, so it needs no lock
+  document.getElementById('shiftLockGroup').style.display = ['ΕΡΓ', 'ΤΗΛ', 'AN', 'ΜΕ'].includes(shiftType) ? '' : 'none'
 
   if (shiftType === 'ΕΡΓ' || shiftType === 'ΤΗΛ') {
     workingFields.style.display = 'block'
@@ -141,6 +154,7 @@ function validate24hRestInAny7Days(employeeId, pivotDateStr, candidateShift = nu
       const key = `${employeeId}_${dayStr}`
       const sh = dayStr === pivotDateStr && candidateShift !== null ? candidateShift : data.shifts[key]
       if (!isWorkingType(sh)) continue
+      if (specialSunday(dayStr)) continue // independent of the week, see sundayRestDebt()
       const dayOffset = d * 24 * 60
       const add = (s, e) => {
         const sm = toMinutes(s)
@@ -197,13 +211,6 @@ function shiftTotalHours(shift) {
   let h = calculateShiftHours(shift.start, shift.end)
   if (shift.start2 && shift.end2) h += calculateShiftHours(shift.start2, shift.end2)
   return Math.round(h * 100) / 100
-}
-
-function shiftTotalNightHours(shift) {
-  if (!isWorkingType(shift)) return 0
-  let h = calculateNightHours(shift.start, shift.end)
-  if (shift.start2 && shift.end2) h += calculateNightHours(shift.start2, shift.end2)
-  return Math.round(h * 10) / 10
 }
 
 function saveShift() {
@@ -274,6 +281,7 @@ function saveShift() {
       rec.end2 = end2
       rec.type2 = type2
     }
+    if (document.getElementById('shiftLocked').checked) rec.locked = true
     const restChk = validate11hRestBetweenDays(employeeId, dateStr, rec)
     if (!restChk.ok) {
       alert(restChk.msg)
@@ -284,12 +292,15 @@ function saveShift() {
       alert(weeklyRestChk.msg)
       return
     }
+    if (!confirmPlanning([{ vat: employeeId, dateStr, shift: rec }])) return
     data.shifts[key] = rec
   } else if (shiftType === 'AN') {
     data.shifts[key] = { type: 'AN' }
+    if (document.getElementById('shiftLocked').checked) data.shifts[key].locked = true
   } else {
     const reason = document.getElementById('absenceReason').value
     data.shifts[key] = { type: shiftType, reason }
+    if (document.getElementById('shiftLocked').checked && shiftType === 'ΜΕ') data.shifts[key].locked = true
   }
 
   saveData()
@@ -347,6 +358,10 @@ function saveMultipleShifts(shiftType) {
       return
     }
 
+    const locked = document.getElementById('shiftLocked').checked
+    const candidate = { type: shiftType, start, end, ...(has2 ? { start2, end2, type2 } : {}) }
+    if (!confirmPlanning(selectedCells.map((c) => ({ vat: c.employeeId, dateStr: c.dateStr, shift: candidate })))) return
+
     // Apply to all selected cells
     for (const cell of selectedCells) {
       const key = `${cell.employeeId}_${cell.dateStr}`
@@ -356,6 +371,7 @@ function saveMultipleShifts(shiftType) {
         rec.end2 = end2
         rec.type2 = type2
       }
+      if (locked) rec.locked = true
       const restChk = validate11hRestBetweenDays(cell.employeeId, cell.dateStr, rec)
       if (!restChk.ok) {
         alert(`${cell.employeeId} ${cell.dateStr}: ${restChk.msg}`)
@@ -372,12 +388,14 @@ function saveMultipleShifts(shiftType) {
     for (const cell of selectedCells) {
       const key = `${cell.employeeId}_${cell.dateStr}`
       data.shifts[key] = { type: 'AN' }
+      if (document.getElementById('shiftLocked').checked) data.shifts[key].locked = true
     }
   } else {
     const reason = document.getElementById('absenceReason').value
     for (const cell of selectedCells) {
       const key = `${cell.employeeId}_${cell.dateStr}`
       data.shifts[key] = { type: shiftType, reason }
+      if (document.getElementById('shiftLocked').checked && shiftType === 'ΜΕ') data.shifts[key].locked = true
     }
   }
 

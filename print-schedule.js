@@ -2,7 +2,7 @@ function printSchedule() {
   const weekEnd = new Date(currentWeekStart)
   weekEnd.setDate(weekEnd.getDate() + 6)
   const weekRange = `${formatDisplayDate(currentWeekStart)} – ${formatDisplayDate(weekEnd)}`
-  const company = String(data.companyName || '').trim()
+  const company = escHtml(String(data.companyName || '').trim())
 
   const holidays = getHolidaysForWeek()
 
@@ -17,12 +17,13 @@ function printSchedule() {
     return `<th class="day-header${tag}">
       <div class="day-name">${DAY_ABBREV[i]}</div>
       <div class="day-date">${d.getDate()}/${d.getMonth() + 1}</div>
-      ${holName ? `<div class="hol-name">${holName}</div>` : ''}
+      ${holName ? `<div class="hol-name">${escHtml(holName)}</div>` : ''}
     </th>`
   }).join('')
 
   // ── Build employee rows ───────────────────────────────────────────────────
-  const rows = data.employees
+  const printed = visibleEmployees(Array.from({ length: 7 }, (_, i) => plusDaysISO(formatDate(currentWeekStart), i)))
+  const rows = printed
     .map((emp) => {
       const restDays = getRestDaysForEmployee(emp.vat)
       const weekHours = calculateWeekHours(emp.vat, currentWeekStart)
@@ -53,7 +54,7 @@ function printSchedule() {
             content = 'ΜΕ'
             tdClass += ' absence-cell'
           } else {
-            content = String(shift.type || '')
+            content = escHtml(shift.type || '')
             tdClass += ' absence-cell'
           }
         } else if (isRest) {
@@ -65,7 +66,7 @@ function printSchedule() {
       }).join('')
 
       return `<tr>
-      <td class="emp-name">${employeeLabel(emp)}<span class="emp-hours">${hoursLabel}</span></td>
+      <td class="emp-name">${escHtml(employeeLabel(emp))}<span class="emp-hours">${hoursLabel}</span></td>
       ${cells}
     </tr>`
     })
@@ -219,7 +220,7 @@ function printSchedule() {
 </table>
 
 <div class="doc-footer">
-  <span>Σύνολο εργαζομένων: ${data.employees.length}</span>
+  <span>Σύνολο εργαζομένων: ${printed.length}</span>
   <span>${company}</span>
   <span>eSchedule</span>
 </div>

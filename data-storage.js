@@ -46,7 +46,7 @@ async function clearPersistedState() {
     const db = await idbOpen()
     await new Promise((resolve, reject) => {
       const tx = db.transaction(IDB_STORE, 'readwrite')
-      tx.objectStore(IDB_STORE).clear() // wipe ALL keys (state + card_* months)
+      tx.objectStore(IDB_STORE).clear() // every key
       tx.oncomplete = () => resolve()
       tx.onerror = () => reject(tx.error)
     })
@@ -60,22 +60,10 @@ async function resetAllData() {
   )
     return
   await clearPersistedState()
+  _loadFailed = false
   data = normalizeLoadedState({})
   currentWeekStart = getMonday(new Date())
   selectedCells = []
-  isMultiSelectMode = false
-  // Clear card data, corrections, and correction selection
-  cardData = {}
-  cardVirtualEmployees = []
-  cardMissingTimeCount = {}
-  shiftCorrections = {}
-  selectedCorrCells = []
-  correctionTolerance = 15
-  const btn = document.getElementById('multiSelectBtn')
-  if (btn) {
-    btn.classList.remove('btn-active')
-    btn.textContent = '☐'
-  }
   renderAll()
 }
 
@@ -83,7 +71,7 @@ function normalizeShiftKey(rawKey) {
   const m = String(rawKey || '').match(/^(.+?)_(.+)$/)
   if (!m) return String(rawKey || '').trim()
   const vat = String(m[1] || '').trim()
-  const day = normalizeCardDate(m[2])
+  const day = normalizeDateInput(m[2])
   return `${vat}_${day}`
 }
 
@@ -102,6 +90,8 @@ function shiftTypePriority(shift) {
 }
 
 function sanitizeStateForPersist(state) {
+  // Every way of storing the state passes from here (saveData, beforeunload)
+  if (_loadFailed) throw new Error('not stored: the saved data could not be loaded')
   const out = { ...state }
 
   out.employees = (state.employees || []).map((e) => ({
@@ -109,6 +99,7 @@ function sanitizeStateForPersist(state) {
     nickName: String(e.nickName || '').trim(),
     weekWorkingHours: Number(e.weekWorkingHours || 40),
     weekWorkingDays: Number(e.weekWorkingDays || 5),
+    ...employeePlanningFields(e),
   }))
 
   const normalizedShiftEntries = []
@@ -135,6 +126,8 @@ function sanitizeStateForPersist(state) {
       clean = v?.reason ? { type: t, reason: String(v.reason) } : { type: t }
     }
 
+    if (v.locked === true) clean.locked = true
+
     const m = String(k).match(shiftKeyRe)
     const vat = m ? m[1] : ''
     const day = m ? m[2] : ''
@@ -150,12 +143,14 @@ function sanitizeStateForPersist(state) {
       vat: nvat,
       day: nday,
       week: nweek,
-      isWorking: ['ΕΡΓ', 'ΤΗΛ'].includes(clean.type),
     })
   })
 
-  // Keep only weeks that have at least one working schedule, to keep JSON small
-  const activeWeeks = new Set(normalizedShiftEntries.filter((e) => e.isWorking && e.week).map((e) => e.week))
+  const fixedRest = (e) => getRestDaysForEmployee(e.vat).includes((parseISODateLocal(e.day).getDay() + 6) % 7)
+
+  // Keep only weeks with something entered, to keep JSON small. Rest on a fixed rest day
+  // does not count: it is filled in again whenever the week is shown.
+  const activeWeeks = new Set(normalizedShiftEntries.filter((e) => e.week && (e.value.type !== 'AN' || e.value.locked || !fixedRest(e))).map((e) => e.week))
 
   const cleanShifts = {}
   normalizedShiftEntries
@@ -226,6 +221,8 @@ function sanitizeStateForPersist(state) {
   return out
 }
 
+let _loadFailed = false // what is in memory is not the user's data: it must never be stored
+
 async function saveData() {
   try {
     ensureRestShiftsForWeek(currentWeekStart)
@@ -262,21 +259,24 @@ function normalizeLoadedState(loaded) {
           cand.end2 = String(v.end2)
           cand.type2 = String(v?.type2 || t) === 'ΤΗΛ' ? 'ΤΗΛ' : 'ΕΡΓ'
         }
-        if (!normalizedShifts[nk] || shiftTypePriority(cand) >= shiftTypePriority(normalizedShifts[nk]))
+        if (v?.locked === true) cand.locked = true
+      if (!normalizedShifts[nk] || shiftTypePriority(cand) >= shiftTypePriority(normalizedShifts[nk]))
           normalizedShifts[nk] = cand
         return
       }
 
       if (t === 'AN') {
         const cand = { type: 'AN' }
-        if (!normalizedShifts[nk] || shiftTypePriority(cand) >= shiftTypePriority(normalizedShifts[nk]))
+        if (v?.locked === true) cand.locked = true
+      if (!normalizedShifts[nk] || shiftTypePriority(cand) >= shiftTypePriority(normalizedShifts[nk]))
           normalizedShifts[nk] = cand
         return
       }
 
       if (String(t) === 'ΜΕ' || String(t) === 'ME') {
         const cand = { type: 'ΜΕ' }
-        if (!normalizedShifts[nk] || shiftTypePriority(cand) >= shiftTypePriority(normalizedShifts[nk]))
+        if (v?.locked === true) cand.locked = true
+      if (!normalizedShifts[nk] || shiftTypePriority(cand) >= shiftTypePriority(normalizedShifts[nk]))
           normalizedShifts[nk] = cand
         return
       }
@@ -284,6 +284,7 @@ function normalizeLoadedState(loaded) {
       // Keep any configured/custom absence types (do not drop unknown types)
       const r = String(v?.reason || '').trim()
       const cand = r ? { type: t, reason: r } : { type: t }
+      if (v?.locked === true) cand.locked = true
       if (!normalizedShifts[nk] || shiftTypePriority(cand) >= shiftTypePriority(normalizedShifts[nk]))
         normalizedShifts[nk] = cand
     })
@@ -296,6 +297,7 @@ function normalizeLoadedState(loaded) {
       nickName: String(emp.nickName || '').trim(),
       weekWorkingHours: Number(emp.weekWorkingHours ?? emp.workingHours ?? 40),
       weekWorkingDays: Number(emp.weekWorkingDays ?? 5),
+      ...employeePlanningFields(emp),
     }))
   }
   return {
@@ -304,6 +306,7 @@ function normalizeLoadedState(loaded) {
     customHolidayNames: loaded.customHolidayNames || {},
     companyName: String(loaded.companyName || ''),
     shifts: loaded.shifts || {},
+    ...(loaded.planning ? { planning: normalizePlanning(loaded.planning) } : {}),
   }
 }
 
@@ -350,6 +353,8 @@ async function loadData() {
     } catch {}
   } catch (err) {
     console.error('Failed to load state from storage', err)
+    _loadFailed = true
     data = normalizeLoadedState({})
+    alert('Τα αποθηκευμένα δεδομένα δεν μπόρεσαν να φορτωθούν. Δεν έχουν πειραχτεί, και για να μη χαθούν δεν θα αποθηκευτεί τίποτα από αυτό το παράθυρο.')
   }
 }

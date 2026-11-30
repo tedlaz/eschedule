@@ -93,16 +93,6 @@
       opacity: .9;
     }
 
-    .premium-badge {
-      display: inline-block;
-      margin-top: 2px;
-      background: rgba(255, 255, 255, 0.25);
-      padding: 1px 5px;
-      border-radius: 999px;
-      font-size: 9px;
-      font-weight: 700;
-    }
-
     /* ─── Employee column ──────────────────────────────────────────── */
     .emp-col {
       min-width: 140px;
@@ -131,14 +121,6 @@
       white-space: nowrap;
     }
 
-    .pay-badge {
-      font-size: 10px;
-      padding: 1px 5px;
-      border-radius: 999px;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
     .del-emp {
       cursor: pointer;
       color: #ef4444;
@@ -159,33 +141,6 @@
       display: flex;
       align-items: center;
       gap: 4px;
-    }
-
-    .week-cost {
-      margin-left: auto;
-      font-weight: 600;
-      color: #374151;
-    }
-
-    .hours-bar-wrap {
-      height: 4px;
-      background: #e5e7eb;
-      border-radius: 2px;
-      margin-top: 3px;
-    }
-
-    .hours-bar-fill {
-      height: 100%;
-      border-radius: 2px;
-      background: #667eea;
-    }
-
-    .hours-bar-fill.danger {
-      background: #ef4444;
-    }
-
-    .hours-bar-fill.warning {
-      background: #f59e0b;
     }
 
     /* ─── Day cells ────────────────────────────────────────────────── */
@@ -259,7 +214,7 @@
 
     .bar {
       position: relative;
-      height: 20px;
+      height: 24px;
       border-radius: 6px;
       overflow: hidden;
       display: flex;
@@ -295,10 +250,6 @@
     }
 
     .bar-work {
-      background: transparent;
-    }
-
-    .bar-card {
       background: transparent;
     }
 
@@ -346,144 +297,12 @@
       background: transparent;
     }
 
-    .seg-card {
-      background: repeating-linear-gradient(45deg, #fbbf24, #fbbf24 6px, #d97706 6px, #d97706 12px);
-      opacity: .85;
-    }
-
-    .seg-card-flash {
-      animation: card-flash 1s ease-in-out infinite;
-    }
-
-    @keyframes card-flash {
-
-      0%,
-      100% {
-        opacity: .85
-      }
-
-      50% {
-        opacity: .2
-      }
-    }
-
     .seg-lbl {
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 700;
       color: #374151;
       white-space: nowrap;
       text-shadow: none;
-    }
-
-    .gap-lbl {
-      font-size: 8px;
-      font-weight: 600;
-      color: #6b7280;
-      white-space: nowrap;
-    }
-
-    /* Card bar */
-    .card-bar-wrap .bar {
-      height: 16px;
-      border-radius: 6px;
-      opacity: .85;
-    }
-
-    .seg-card-illegal {
-      background: repeating-linear-gradient(45deg, #f87171, #f87171 6px, #dc2626 6px, #dc2626 12px);
-      opacity: .9;
-    }
-
-    /* Card violation badges (positioned relative to .bar-wrap) */
-    .card-illegal-badge {
-      position: absolute;
-      top: -7px;
-      right: 2px;
-      background: #ef4444;
-      color: #fff;
-      font-size: 9px;
-      font-weight: 700;
-      line-height: 1;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 3;
-      cursor: default;
-    }
-
-    .card-missing-badge {
-      position: absolute;
-      top: -7px;
-      left: 2px;
-      background: #f59e0b;
-      color: #fff;
-      font-size: 8px;
-      font-weight: 700;
-      line-height: 1;
-      padding: 1px 3px;
-      border-radius: 3px;
-      z-index: 3;
-      cursor: default;
-      white-space: nowrap;
-    }
-
-    .card-missing-badge.exceeded {
-      background: #ef4444;
-    }
-
-    /* Missing-card correction bar (shown in card row position) */
-    .corr-bar-wrap {
-      cursor: pointer;
-    }
-
-    .corr-bar-wrap .bar {
-      height: 16px;
-      border-radius: 6px;
-    }
-
-    .bar-corr-resolved {
-      background: #dcfce7;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .bar-corr-pending {
-      background: repeating-linear-gradient(45deg, #fca5a5, #fca5a5 5px, #fecaca 5px, #fecaca 10px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: corr-pulse 1.5s ease-in-out infinite;
-    }
-
-    @keyframes corr-pulse {
-
-      0%,
-      100% {
-        opacity: 1
-      }
-
-      50% {
-        opacity: .5
-      }
-    }
-
-    .corr-label {
-      font-size: 10px;
-      font-weight: 600;
-      color: #374151;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding: 0 4px;
-    }
-
-    .corr-selected .bar {
-      outline: 2px solid #3b82f6;
-      outline-offset: -1px;
     }
 
     /* ─── Overnight seamless bar across cells ────────────────────────── */
@@ -592,10 +411,6 @@
       flex: 1;
     }
 
-    .pay-section {
-      flex-direction: column;
-    }
-
     .hint {
       font-size: 11px;
       color: #6b7280;
@@ -659,11 +474,6 @@
       border-radius: 5px;
     }
 
-    .btn-active {
-      background: #667eea;
-      color: white;
-    }
-
     /* ─── Employee list (inside employeeListModal) ─────────────────── */
     .emp-list-item {
       display: flex;
@@ -678,8 +488,7 @@
       border-bottom: none;
     }
 
-    /* ─── Card modal tabs ──────────────────────────────────────────── */
-    .card-tabs,
+    /* ─── Modal tabs ──── ──────────────────────────────────────────── */
     .sched-tabs {
       display: flex;
       gap: 4px;
@@ -687,7 +496,6 @@
       border-bottom: 2px solid #e5e7eb;
     }
 
-    .card-tab-btn,
     .sched-tab-btn {
       padding: 7px 16px;
       border: none;
@@ -701,30 +509,22 @@
       margin-bottom: -2px;
     }
 
-    .card-tab-btn.active,
     .sched-tab-btn.active {
       color: #667eea;
       border-bottom-color: #667eea;
       background: #f5f3ff;
     }
 
-    .card-tab-panel,
     .sched-tab-panel {
       display: none;
     }
 
-    .card-tab-panel.active,
     .sched-tab-panel.active {
       display: block;
     }
 
-    #cardImportStatus {
-      font-size: 12px;
-      color: #6b7280;
-      margin-top: 8px;
-      min-height: 18px;
-    }
   </style>
+  <link rel="stylesheet" href="theme.css">
   <script src="xlsx.full.min.js"></script>
 </head>
 
@@ -739,17 +539,20 @@
     <!-- ─── Toolbar ─────────────────────────────────────────────── -->
     <div class="toolbar">
       <!-- Left actions -->
-      <button class="btn-secondary" onclick="openScheduleModal()">📅 Πρόγραμμα</button>
-      <button class="btn-secondary" onclick="openCardImportModal()">📁 Κάρτα</button>
-      <button class="btn-secondary" onclick="openSummaryModal()">Σύνοψη</button>
+      <button class="btn-secondary" onclick="openScheduleModal()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Πρόγραμμα</button>
+      <button class="btn-secondary" onclick="openSummaryModal()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg>Σύνοψη</button>
+      <button class="btn-secondary" onclick="openLeavesModal()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8.500 15.500l2.500 2 4.500-4.500"/></svg>Άδειες</button>
+      <button class="btn-secondary" onclick="openPlanningModal()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Προγραμματισμός</button>
+      <button class="btn-secondary btn-magic" onclick="openGeneratorModal()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v5M16.5 18.5h5"/></svg>Αυτόματο</button>
 
       <!-- Navigation (centred) -->
       <div class="toolbar-nav">
-        <button class="btn-secondary" onclick="changeView(-7)" title="Εβδομάδα πίσω">◀◀</button>
-        <button class="btn-secondary" onclick="changeView(-1)" title="Μία μέρα πίσω">◀</button>
+        <button class="btn-secondary" onclick="changeView(-7)" title="Εβδομάδα πίσω" aria-label="Εβδομάδα πίσω"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-6 6 6 6M11 6l-6 6 6 6"/></svg></button>
+        <button class="btn-secondary" onclick="changeView(-1)" title="Μία μέρα πίσω" aria-label="Μία μέρα πίσω"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="btn-secondary" onclick="goToday()">Σήμερα</button>
         <span id="viewRangeDisplay"></span>
-        <button class="btn-secondary" onclick="changeView(1)" title="Μία μέρα μπροστά">▶</button>
-        <button class="btn-secondary" onclick="changeView(7)" title="Εβδομάδα μπροστά">▶▶</button>
+        <button class="btn-secondary" onclick="changeView(1)" title="Μία μέρα μπροστά" aria-label="Μία μέρα μπροστά"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="btn-secondary" onclick="changeView(7)" title="Εβδομάδα μπροστά" aria-label="Εβδομάδα μπροστά"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
       </div>
 
       <!-- Right actions -->
@@ -804,13 +607,31 @@
       <div class="form-row">
         <div class="form-group">
           <label>Ώρες / Εβδ.</label>
-          <input type="number" id="employeeWeekHours" min="1" max="80" value="40">
+          <input type="number" id="employeeWeekHours" oninput="showDailyMinutes()" min="1" max="80" value="40">
         </div>
         <div class="form-group">
           <label>Μέρες / Εβδ.</label>
-          <input type="number" id="employeeWeekDays" min="1" max="7" value="5">
+          <input type="number" id="employeeWeekDays" oninput="showDailyMinutes()" min="1" max="7" value="5">
         </div>
       </div>
+
+      <div class="form-group">
+        <label>Σταθερά ρεπό</label>
+        <div id="employeeRestDays" class="checkbox-group"></div>
+        <div class="hint">Κανένα επιλεγμένο = κυλιόμενα ρεπό.</div>
+        <label class="checkbox-item" style="margin-top:8px"><input type="checkbox" id="employeeOpenSundays" style="width:auto" checked> Εργάζεται τις Κυριακές λειτουργίας (ανεξάρτητα από ρεπό και διαθεσιμότητα)</label>
+      </div>
+      <div class="form-group hint" id="employeeDaily"></div>
+      <div class="form-group">
+        <label for="employeeLeftOn">Αποχώρηση: τελευταία ημέρα εργασίας</label>
+        <input type="date" id="employeeLeftOn">
+        <div class="hint">Μετά από αυτήν δεν μπαίνει στο πρόγραμμα. Το ιστορικό μένει.</div>
+      </div>
+      <details class="form-group">
+        <summary>Διαθεσιμότητα</summary>
+        <div class="hint">Κενές ώρες = όλη την ημέρα. Για σταθερό ωράριο γράψτε ακριβώς τις ώρες του.</div>
+        <div id="employeeAvailability"></div>
+      </details>
 
       <div class="modal-buttons">
         <button class="btn-secondary" onclick="closeModal('employeeModal')">Ακύρωση</button>
@@ -868,6 +689,9 @@
           </div>
         </div>
       </div>
+      <div class="form-group" id="shiftLockGroup">
+        <label class="checkbox-item"><input type="checkbox" id="shiftLocked" style="width:auto"> 🔒 Κλειδωμένο: το αυτόματο δεν το αλλάζει</label>
+      </div>
       <div class="form-group" id="absenceReasonGroup" style="display:none">
         <label>Αιτιολογία (προαιρετικά)</label>
         <input type="text" id="absenceReason" placeholder="π.χ. Άδεια">
@@ -876,85 +700,6 @@
         <button class="btn-danger" onclick="clearShift()">🗑 Διαγραφή</button>
         <button class="btn-secondary" onclick="closeModal('shiftModal')">Ακύρωση</button>
         <button class="btn-primary" onclick="saveShift()">💾 Αποθήκευση</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. Card Modal (tabbed: Load / Save / Check / Clear) -->
-  <div class="modal" id="cardImportModal">
-    <div class="modal-content" style="max-width:620px">
-      <h2>📁 Κάρτα</h2>
-
-      <div class="card-tabs">
-        <button class="card-tab-btn active" id="cardTab-load" onclick="_cardTabSwitch('load')">📂 Φόρτωση</button>
-        <button class="card-tab-btn" id="cardTab-save" onclick="_cardTabSwitch('save')">💾 Αποθήκευση</button>
-        <button class="card-tab-btn" id="cardTab-check" onclick="_cardTabSwitch('check')">🔍 Έλεγχος</button>
-        <button class="card-tab-btn" id="cardTab-clear" onclick="_cardTabSwitch('clear')">🗑 Εκκαθάριση</button>
-      </div>
-
-      <!-- Load tab -->
-      <div class="card-tab-panel active" id="cardPanel-load">
-        <p style="font-size:13px;color:#6b7280;margin-bottom:12px">
-          Αρχείο CSV, TXT ή XLSX με στήλες: <code>employee, date, in, out</code><br>
-          ή μορφή: <code>ΑΦΜ YYYY-MM-DD HH:MM-HH:MM</code>
-        </p>
-        <div class="form-group">
-          <label>Αρχείο Κάρτας</label>
-          <input type="file" id="cardFileInput" accept=".csv,.txt,.xlsx,.xls" onchange="handleCardFileSelect(this)">
-        </div>
-        <div class="form-group" style="margin-top:8px">
-          <label style="font-size:12px;color:#6b7280">Ανοχή σύγκρισης (λεπτά)</label>
-          <input type="number" id="corrToleranceInput" value="15" min="0" max="120"
-            style="width:70px;padding:4px 6px;border:1px solid #d1d5db;border-radius:4px;font-size:13px">
-        </div>
-        <div id="cardImportStatus"></div>
-        <div style="border-top:1px solid #e5e7eb;margin-top:14px;padding-top:12px">
-          <p style="font-size:12px;color:#6b7280;margin-bottom:8px;font-weight:600">Αποθηκευμένοι μήνες</p>
-          <div id="cardSavedMonthsList">
-            <span style="color:#9ca3af;font-size:12px">Δεν υπάρχουν αποθηκευμένοι μήνες.</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Save tab -->
-      <div class="card-tab-panel" id="cardPanel-save">
-        <p style="font-size:13px;color:#6b7280;margin-bottom:14px">
-          Αποθήκευση δεδομένων κάρτας και διορθώσεων για τον τρέχοντα μήνα.
-        </p>
-        <div id="cardSaveStatus" style="font-size:12px;color:#6b7280;margin-bottom:12px;min-height:18px"></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn-primary" onclick="saveMonthlyCard()">💾 Αποθήκευση μήνα</button>
-          <button class="btn-secondary" onclick="exportCardData()">📥 Λήψη XLSX</button>
-        </div>
-      </div>
-
-      <!-- Check tab -->
-      <div class="card-tab-panel" id="cardPanel-check">
-        <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap">
-          <div>
-            <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Μήνας</label>
-            <input type="month" id="cardCheckMonth"
-              style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px">
-          </div>
-          <button class="btn-primary" onclick="runCardCheck()">▶ Εκτέλεση</button>
-        </div>
-        <div id="cardCheckResults" style="max-height:340px;overflow-y:auto">
-          <p style="color:#9ca3af;font-size:13px">Φορτώστε αρχείο κάρτας, επιλέξτε μήνα και πατήστε «Εκτέλεση».</p>
-        </div>
-      </div>
-
-      <!-- Clear tab -->
-      <div class="card-tab-panel" id="cardPanel-clear">
-        <p style="font-size:13px;color:#6b7280;margin-bottom:16px">
-          Διαγραφή όλων των δεδομένων κάρτας από τη μνήμη.<br>
-          Τα δεδομένα δεν διαγράφονται από το αρχείο σας.
-        </p>
-        <div id="cardClearStatus" style="font-size:12px;color:#6b7280;margin-bottom:12px;min-height:18px"></div>
-        <button class="btn-danger" onclick="clearCardData()">🗑 Εκκαθάριση δεδομένων κάρτας</button>
-      </div>
-
-      <div class="modal-buttons" style="margin-top:20px">
-        <button class="btn-secondary" onclick="closeModal('cardImportModal')">Κλείσιμο</button>
       </div>
     </div>
   </div>
@@ -969,7 +714,6 @@
         <button class="sched-tab-btn" id="schedTab-save" onclick="_schedTabSwitch('save')">💾 Αποθήκευση</button>
         <button class="sched-tab-btn" id="schedTab-check" onclick="_schedTabSwitch('check')">🔍 Έλεγχος</button>
         <button class="sched-tab-btn" id="schedTab-print" onclick="_schedTabSwitch('print')">🖨 Εκτύπωση</button>
-        <button class="sched-tab-btn" id="schedTab-changes" onclick="_schedTabSwitch('changes')">📝 Αλλαγές</button>
       </div>
 
       <!-- Load tab -->
@@ -1021,103 +765,13 @@
         </div>
       </div>
 
-      <!-- Changes tab -->
-      <div class="sched-tab-panel" id="schedPanel-changes">
-        <p style="font-size:13px;color:#6b7280;margin-bottom:14px">
-          Διαφορές μεταξύ προγράμματος και δεδομένων κάρτας.<br>
-          Εξαγωγή μόνο των αλλαγών (διορθώσεις χρόνων, νέες εγγραφές, άδειες).
-        </p>
-        <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap">
-          <div>
-            <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Μήνας</label>
-            <input type="month" id="changesMonth" onchange="renderChangesPreview()"
-              style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px">
-          </div>
-          <div>
-            <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Ανοχή (λεπτά)</label>
-            <input type="number" id="changesTolerance" value="15" min="0" max="120"
-              style="width:64px;padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px">
-          </div>
-          <button class="btn-secondary" onclick="runComputeCorrections()">🔄 Επανυπολογισμός διαφορών</button>
-          <button class="btn-primary" onclick="exportChangesAsJson()">📝 Λήψη JSON αλλαγών</button>
-        </div>
-        <div id="schedChangesResults">
-          <p style="color:#9ca3af;font-size:13px">Φορτώστε δεδομένα κάρτας για να δείτε τις διαφορές.</p>
-        </div>
-      </div>
-
       <div class="modal-buttons" style="margin-top:16px">
         <button class="btn-secondary" onclick="closeModal('scheduleModal')">Κλείσιμο</button>
       </div>
     </div>
   </div>
 
-  <!-- 5b. Card time-correction mini-modal -->
-  <div class="modal" id="cardEditModal">
-    <div class="modal-content" style="max-width:320px">
-      <h2 style="font-size:16px;margin-bottom:12px">📋 Διόρθωση χρόνων κάρτας</h2>
-      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
-        <label style="display:flex;align-items:center;gap:8px;font-size:14px">
-          Είσοδος&nbsp;<input type="time" id="cardEditIn"
-            style="flex:1;padding:6px;border:1px solid #d1d5db;border-radius:6px">
-        </label>
-        <label style="display:flex;align-items:center;gap:8px;font-size:14px">
-          Έξοδος&nbsp;&nbsp;<input type="time" id="cardEditOut"
-            style="flex:1;padding:6px;border:1px solid #d1d5db;border-radius:6px">
-        </label>
-        <div id="cardEdit2ndRow" style="display:none;border-top:1px solid #e5e7eb;padding-top:10px;margin-top:2px">
-          <div style="font-size:12px;color:#92400e;margin-bottom:6px;font-weight:600">2η Βάρδια</div>
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <label style="display:flex;align-items:center;gap:8px;font-size:14px">
-              Είσοδος&nbsp;<input type="time" id="cardEditIn2"
-                style="flex:1;padding:6px;border:1px solid #d1d5db;border-radius:6px">
-            </label>
-            <label style="display:flex;align-items:center;gap:8px;font-size:14px">
-              Έξοδος&nbsp;&nbsp;<input type="time" id="cardEditOut2"
-                style="flex:1;padding:6px;border:1px solid #d1d5db;border-radius:6px">
-            </label>
-          </div>
-        </div>
-      </div>
-      <div class="modal-buttons">
-        <button class="btn-primary" onclick="saveCardTimeEdit()">Αποθήκευση</button>
-        <button class="btn-secondary" onclick="closeModal('cardEditModal')">Άκυρο</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Correction modal (schedule vs card difference) -->
-  <div class="modal" id="correctionModal">
-    <div class="modal-content" style="max-width:380px">
-      <h2 style="font-size:16px;margin-bottom:12px">Διόρθωση</h2>
-      <input type="hidden" id="corrVat">
-      <input type="hidden" id="corrDate">
-      <div style="font-size:13px;margin-bottom:10px">
-        <strong id="corrEmpName"></strong> &mdash; <span id="corrDateDisplay"></span>
-      </div>
-      <div id="corrInfo" style="font-size:12px;color:#374151;margin-bottom:14px;line-height:1.6"></div>
-      <div id="corrAbsenceFields">
-        <div class="form-group" style="margin-bottom:10px">
-          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Τύπος</label>
-          <select id="corrAbsenceType"
-            style="width:100%;padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px">
-            <option value="">-- Επιλέξτε --</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Αιτιολογία (προαιρετικά)</label>
-          <input type="text" id="corrReason"
-            style="width:100%;padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px">
-        </div>
-      </div>
-      <div class="modal-buttons" style="margin-top:14px">
-        <button class="btn-primary" onclick="saveCorrection()">Αποθήκευση</button>
-        <button class="btn-secondary" onclick="closeModal('correctionModal')">Άκυρο</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 5. Timeline Modal (day-level schedule + card view) -->
+  <!-- 5. Timeline Modal (day-level schedule) -->
   <div class="modal" id="timelineModal">
     <div class="modal-content timeline-modal">
       <div class="timeline-header">
@@ -1127,6 +781,57 @@
       <div class="timeline-grid" id="timelineGrid"></div>
       <div class="modal-buttons">
         <button class="btn-secondary" onclick="closeModal('timelineModal')">Κλείσιμο</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Planning settings -->
+  <div class="modal" id="planningModal">
+    <div class="modal-content plan-modal">
+      <h2>⚙ Προγραμματισμός</h2>
+      <div class="sched-tabs">
+        <button class="sched-tab-btn" id="planTab-hours" onclick="planTabSwitch('hours')">Ωράριο</button>
+        <button class="sched-tab-btn" id="planTab-demand" onclick="planTabSwitch('demand')">Στελέχωση</button>
+        <button class="sched-tab-btn" id="planTab-sundays" onclick="planTabSwitch('sundays')">Κυριακές</button>
+      </div>
+      <div class="sched-tab-panel" id="planPanel-hours"></div>
+      <div class="sched-tab-panel" id="planPanel-demand"></div>
+      <div class="sched-tab-panel" id="planPanel-sundays"></div>
+      <div class="modal-buttons">
+        <button class="btn-secondary" onclick="closeModal('planningModal')">Ακύρωση</button>
+        <button class="btn-primary" onclick="savePlanning()">💾 Αποθήκευση</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Generator preview -->
+  <div class="modal" id="generatorModal">
+    <div class="modal-content" style="max-width:1000px">
+      <h2>🪄 Αυτόματο πρόγραμμα εβδομάδας</h2>
+      <label class="plan-row">Εβδομάδες
+        <select id="genWeeks" onchange="runGenerator()"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label class="plan-row"><input type="checkbox" id="genReplaceShifts" onchange="runGenerator()"> Αντικατάσταση υπαρχουσών βαρδιών</label>
+      <label class="plan-row"><input type="checkbox" id="genReplaceRest" onchange="runGenerator()"> Αντικατάσταση υπαρχόντων ρεπό (εκτός σταθερών)</label>
+      <div id="generatorPreview" style="overflow-x:auto"></div>
+      <div class="modal-buttons">
+        <button class="btn-danger" id="genUndoBtn" onclick="undoGenerated()">↶ Αναίρεση τελευταίας εφαρμογής</button>
+        <button class="btn-secondary" onclick="closeModal('generatorModal')">Ακύρωση</button>
+        <button class="btn-primary" id="genApplyBtn" onclick="applyGenerated()">✓ Εφαρμογή</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaves of a month -->
+  <div class="modal" id="leavesModal">
+    <div class="modal-content leaves-modal">
+      <div class="leaves-head">
+        <h2 id="leavesTitle"></h2>
+        <button class="btn-secondary" onclick="changeLeavesMonth(-1)" aria-label="Προηγούμενος μήνας"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="btn-secondary" onclick="changeLeavesMonth(1)" aria-label="Επόμενος μήνας"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div id="leavesBody"></div>
+      <div class="modal-buttons">
+        <button class="btn-secondary" onclick="closeModal('leavesModal')">Κλείσιμο</button>
       </div>
     </div>
   </div>
@@ -1141,19 +846,12 @@
           <input type="month" id="summaryMonth"
             style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px">
         </div>
-        <div style="display:flex;gap:4px">
-          <button class="btn-secondary btn-sm" id="summaryViewSchedule" onclick="renderSummary('schedule')"
-            style="font-weight:700">Πρόγραμμα</button>
-          <button class="btn-secondary btn-sm" id="summaryViewCard" onclick="renderSummary('card')"
-            style="color:#92400e">Κάρτα</button>
-        </div>
         <button class="btn-primary" onclick="renderSummary()">Εμφάνιση</button>
       </div>
       <div id="summaryResults" style="max-height:70vh;overflow:auto">
         <p style="color:#9ca3af;font-size:13px">Επιλέξτε μήνα και πατήστε «Εμφάνιση».</p>
       </div>
       <div class="modal-buttons" style="margin-top:16px">
-        <button class="btn-secondary" onclick="exportCardTotalsJson()" style="color:#92400e">Εξαγωγή Κάρτας JSON</button>
         <button class="btn-secondary" onclick="closeModal('summaryModal')">Κλείσιμο</button>
       </div>
     </div>
@@ -1173,14 +871,16 @@
   <script src="shift-helpers.js"></script>
   <script src="employees.js"></script>
   <script src="shifts.js"></script>
-  <script src="card-diff.js"></script>
+  <script src="planning.js"></script> <!-- business hours, staffing demand, weekly generator -->
 
   <script src="schedule.js"></script> <!-- provides ensureRestShiftsForWeek, copyPreviousWeekToCurrentWeek -->
   <script src="timeline.js"></script> <!-- day-level timeline modal + drag handlers -->
   <script src="import-data.js"></script> <!-- importSchedule / importXlsxScheduleFile / mergeImportedState -->
   <script src="print-schedule.js"></script>
-  <script src="grid.js"></script> <!-- overrides renderAll() and renderTimeline() with card-data extensions -->
+  <script src="grid.js"></script> <!-- overrides renderAll() and renderTimeline() -->
   <script src="selection.js"></script> <!-- multi-cell Ctrl+click selection -->
+  <script src="planning-ui.js"></script> <!-- planning settings + generator preview -->
+  <script src="fx.js"></script> <!-- motion only, wraps the render functions -->
 
   <script>
     // ─── App Initialisation ────────────────────────────────────────────────

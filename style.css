@@ -66,27 +66,6 @@ h1 {
   color: rgba(255,255,255,0.5);
 }
 
-.controls {
-  background: white;
-  border-radius: 12px;
-  padding: 10px;
-  margin-bottom: 20px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  display: flex;
-  gap: 5px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.controls button {
-  padding: 10px 10px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.3s ease;
-}
-
 .btn-primary {
   background: #667eea;
   color: white;
@@ -113,222 +92,6 @@ h1 {
 
 .btn-danger:hover {
   background: #c0392b;
-}
-
-.btn-active {
-  background: #764ba2;
-  color: white;
-}
-
-.week-nav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-}
-
-.week-nav span {
-  font-weight: 600;
-  min-width: 5px;
-  text-align: center;
-}
-
-.schedule-container {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  overflow-x: auto;
-  margin-bottom: 20px;
-}
-
-.schedule-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 600px;
-}
-
-.schedule-table th,
-.schedule-table td {
-  padding: 6px 4px;
-  text-align: center;
-  border: 1px solid #e0e5ec;
-  font-size: 0.8em;
-}
-
-.schedule-table th {
-  background: #667eea;
-  color: white;
-  font-weight: 600;
-}
-
-.schedule-table th.closed {
-  background: #95a5a6;
-}
-
-.schedule-table th.clickable {
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.schedule-table th.clickable:hover {
-  background: #5a6fd6;
-}
-
-.employee-name {
-  text-align: left !important;
-  font-weight: 600;
-  background: #f8f9fa;
-  width: 108px;
-  min-width: 108px;
-  max-width: 108px;
-  transition: background 0.2s;
-  padding: 2px 4px !important;
-  line-height: 1.2;
-}
-.employee-name:hover {
-  background: #e8f0fe;
-}
-
-.employee-hours {
-  font-size: 0.65em;
-  color: #666;
-  font-weight: normal;
-  line-height: 1.1;
-}
-
-.shift-cell {
-  position: relative;
-  width: 64px;
-  min-width: 64px;
-  max-width: 64px;
-  height: 46px;
-  cursor: pointer;
-  transition: background 0.2s;
-  padding: 4px !important;
-}
-
-.shift-cell:hover {
-  background: #f0f4ff;
-}
-
-.shift-cell.closed-day {
-  background: #f5f5f5;
-  cursor: not-allowed;
-}
-
-.shift-cell.rest-day {
-  background: repeating-linear-gradient(45deg,
-      #f8f9fa,
-      #f8f9fa 5px,
-      #e9ecef 5px,
-      #e9ecef 10px);
-}
-
-.shift-block {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: white;
-  border-radius: 8px;
-  padding: 4px 6px;
-  font-size: 0.72em;
-  font-weight: 600;
-  line-height: 1.2;
-  width: 100%;
-  height: 100%;
-  min-height: calc(100% - 0px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  box-sizing: border-box;
-  white-space: normal;
-  word-break: normal;
-  overflow-wrap: break-word;
-  text-align: center;
-}
-
-.shift-time {
-  display: block;
-}
-
-@keyframes card-guess-flash {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-.card-guessed {
-  animation: card-guess-flash 2s ease-in-out infinite;
-}
-
-.shift-badges {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-
-.telework-badge {
-  display: inline-block;
-  padding: 1px 4px;
-  border-radius: 6px;
-  background: #dbeafe;
-  color: #1e40af;
-  font-size: 0.72em;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.overtime-badge {
-  display: inline-block;
-  padding: 1px 4px;
-  border-radius: 6px;
-  background: #fef3c7;
-  color: #92400e;
-  font-size: 0.72em;
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-.yperoria-badge {
-  display: inline-block;
-  padding: 1px 4px;
-  border-radius: 6px;
-  background: #fee2e2;
-  color: #991b1b;
-  font-size: 0.72em;
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-.shift-block.absence-holiday {
-  background: linear-gradient(135deg, #26a69a, #00897b);
-}
-
-.shift-block.absence-sick {
-  background: linear-gradient(135deg, #e74c3c, #c0392b);
-}
-
-.shift-block.absence-other {
-  background: linear-gradient(135deg, #95a5a6, #7f8c8d);
-}
-
-.shift-block.absence-paid {
-  background: linear-gradient(135deg, #2ecc71, #27ae60);
-}
-
-.shift-block.absence-unpaid {
-  background: linear-gradient(135deg, #e67e22, #d35400);
-}
-
-.shift-block.absence-nonwork {
-  background: linear-gradient(135deg, #60a5fa, #2563eb);
-}
-
-.business-hours {
-  font-size: 0.65em;
-  color: rgba(255, 255, 255, 0.9);
-  margin-top: 2px;
-  line-height: 1;
 }
 
 /* Modal Styles */
@@ -361,11 +124,6 @@ h1 {
 
 .modal-content.wide {
   max-width: 700px;
-}
-
-#payrollModal .modal-content.wide {
-  width: 96vw;
-  max-width: 1600px;
 }
 
 .modal-content.timeline-modal {
@@ -441,14 +199,6 @@ h1 {
   font-weight: 600;
 }
 
-/* Legend */
-.legend {
-  display: flex;
-  gap: 20px;
-  margin-top: 20px;
-  flex-wrap: wrap;
-}
-
 .legend-item {
   display: flex;
   align-items: center;
@@ -488,198 +238,12 @@ h1 {
   border: 1px solid #ddd;
 }
 
-.legend-color.holiday-legend {
-  background: linear-gradient(135deg, #ff9800, #f57c00);
-}
-
-.legend-color.night-legend {
-  background: linear-gradient(135deg, #1a237e, #283593);
-}
-
-.legend-color.holiday-night-legend {
-  background: linear-gradient(135deg, #e65100, #bf360c);
-}
-
-/* Holiday header styling (official public holidays) */
-.schedule-table th.holiday-header {
-  background: linear-gradient(135deg, #c4b5fd, #a78bfa);
-}
-
-.schedule-table th.holiday-header:hover {
-  background: linear-gradient(135deg, #b39dfa, #9474f0);
-}
-
-/* Sunday header styling */
-.schedule-table th.sunday-header {
-  background: linear-gradient(135deg, #ff9800, #f57c00);
-}
-
-.schedule-table th.sunday-header:hover {
-  background: linear-gradient(135deg, #fb8c00, #ef6c00);
-}
-
-.holiday-name {
-  font-size: 0.62em;
-  font-weight: 600;
-  color: #fff;
-  opacity: 0.92;
-  margin-top: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-.premium-badge {
-  font-size: 0.6em;
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 3px;
-  padding: 1px 4px;
-  margin-top: 2px;
-  display: inline-block;
-}
-
-/* Holiday/Sunday cell styling */
-.shift-cell.holiday-day {
-  background: #fff8e1;
-}
-
-.shift-cell.holiday-day:hover {
-  background: #fff3c4;
-}
-
-.shift-cell.holiday-day.rest-day {
-  background: repeating-linear-gradient(45deg,
-      #fff8e1,
-      #fff8e1 5px,
-      #ffecb3 5px,
-      #ffecb3 10px);
-}
-
-/* Holiday shift block */
-.shift-block.shift-holiday {
-  background: linear-gradient(135deg, #ff9800, #f57c00);
-}
-
-/* Premium indicators on shift blocks */
-.premium-indicators {
-  display: flex;
-  gap: 2px;
-  justify-content: center;
-  margin-top: 1px;
-}
-
-.shift-premium {
-  font-size: 0.6em;
-  padding: 0px 2px;
-  border-radius: 2px;
-  line-height: 1.2;
-}
-
-.shift-premium.sun {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.shift-premium.night {
-  background: rgba(0, 0, 0, 0.2);
-}
-
-/* Employee cost display */
-.employee-cost {
-  font-size: 0.6em;
-  color: #27ae60;
-  font-weight: 600;
-  line-height: 1.1;
-  margin-top: 1px;
-}
-
-.badge-sunday {
-  background: #fff3e0;
-  color: #e65100;
-  padding: 0 3px;
-  border-radius: 2px;
-  font-size: 0.95em;
-}
-
-.badge-night {
-  background: #e8eaf6;
-  color: #1a237e;
-  padding: 0 3px;
-  border-radius: 2px;
-  font-size: 0.95em;
-}
-
-/* Summary Cards */
-.summary-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 15px;
-  margin-bottom: 20px;
-}
-
-.summary-card {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  text-align: center;
-}
-
-.summary-card h3 {
-  color: #667eea;
-  font-size: 2em;
-  margin-bottom: 5px;
-}
-
-.summary-card p {
-  color: #666;
-  font-size: 0.9em;
-}
-
-/* Hours bar */
-.hours-bar {
-  width: 100%;
-  height: 4px;
-  background: #e0e5ec;
-  border-radius: 2px;
-  margin-top: 2px;
-  overflow: hidden;
-}
-
-.hours-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #667eea, #764ba2);
-  border-radius: 2px;
-  transition: width 0.3s;
-}
-
-.hours-fill.warning {
-  background: linear-gradient(90deg, #f39c12, #e67e22);
-}
-
-.hours-fill.danger {
-  background: linear-gradient(90deg, #e74c3c, #c0392b);
-}
-
 .employee-row {
   transition: background 0.2s;
 }
 
 .employee-row:hover {
   background: #f8f9fa;
-}
-
-.delete-employee {
-  color: #e74c3c;
-  cursor: pointer;
-  font-size: 1.2em;
-  margin-left: 10px;
-  opacity: 0.6;
-  transition: opacity 0.2s;
-}
-
-.delete-employee:hover {
-  opacity: 1;
 }
 
 /* Checkbox styling */
@@ -697,20 +261,6 @@ h1 {
 
 .checkbox-item input[type="checkbox"] {
   width: auto;
-}
-
-#absencePoliciesForm input[type="checkbox"] {
-  width: auto;
-  transform: scale(1.2);
-}
-
-/* Timeline View Styles */
-.timeline-container {
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  margin-bottom: 20px;
 }
 
 .timeline-header {
@@ -907,38 +457,6 @@ h1 {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
-.timeline-shift-bar.absence-holiday {
-  background: linear-gradient(135deg, #26a69a, #00897b);
-}
-
-.timeline-shift-bar.absence-sick {
-  background: linear-gradient(135deg, #e74c3c, #c0392b);
-}
-
-.timeline-shift-bar.absence-other {
-  background: linear-gradient(135deg, #95a5a6, #7f8c8d);
-}
-
-.timeline-current-time {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: #e74c3c;
-  z-index: 10;
-}
-
-.timeline-current-time::before {
-  content: '';
-  position: absolute;
-  top: -5px;
-  left: -4px;
-  width: 10px;
-  height: 10px;
-  background: #e74c3c;
-  border-radius: 50%;
-}
-
 .staff-count-row {
   display: contents;
 }
@@ -980,154 +498,12 @@ h1 {
   color: #27ae60;
 }
 
-.staff-count-cell.outside-hours {
-  opacity: 0.6;
-}
-
-.payroll-table th,
-.payroll-table td {
-  padding: 2px 3px;
-  font-size: 0.74em;
-}
-
-.payroll-table .week-separator td {
-  background: #f1f4ff;
-  text-align: left;
-  font-size: 0.78em;
-  color: #4a5cc7;
-}
-
-.payroll-week-header {
-  background: #e8ecf7 !important;
-  cursor: pointer;
-  user-select: none;
-}
-
-.payroll-week-header:hover {
-  background: #dde3f0 !important;
-}
-
-.payroll-week-header td {
-  padding: 6px 8px !important;
-  font-weight: 600;
-  color: #3b4cca;
-}
-
-.payroll-week-toggle {
-  display: inline-block;
-  width: 16px;
-  text-align: center;
-  margin-right: 6px;
-  font-size: 0.9em;
-  transition: transform 0.2s;
-}
-
-.payroll-week-body {
-  /* Daily rows within week */
-}
-
-.payroll-tabs {
-  display: flex;
-  gap: 8px;
-  margin: 8px 0 10px;
-}
-
-.payroll-tab-btn {
-  border: 1px solid #cfd8ff;
-  background: #f8faff;
-  color: #3b4cca;
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.payroll-tab-btn.active {
-  background: #667eea;
-  border-color: #667eea;
-  color: #fff;
-}
-
-.rest-days-week {
-  margin-top: 10px;
-  padding: 10px;
-  background: #f8f9fa;
-  border-radius: 8px;
-}
-
-.rest-days-week-title {
-  font-size: 0.9em;
-  color: #666;
-  margin-bottom: 8px;
-}
-
 @media (max-width: 768px) {
-  .controls {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px;
-  }
-
-  .controls button {
-    padding: 8px 10px;
-    font-size: 0.78em;
-    flex: 1 1 calc(25% - 8px);
-    min-width: 64px;
-  }
-
-  .week-nav {
-    margin-left: 0;
-    width: 100%;
-    justify-content: center;
-    order: -1;
-    margin-bottom: 5px;
-  }
-
-  .week-nav span {
-    min-width: 5px;
-    font-size: 0.9em;
-  }
 
   .timeline-day-selector {
     flex-wrap: wrap;
   }
 
-  .schedule-container {
-    padding: 10px;
-  }
-
-  .schedule-table {
-    min-width: 100%;
-    table-layout: fixed;
-  }
-
-  .schedule-table th,
-  .schedule-table td {
-    padding: 3px 2px;
-    font-size: 0.7em;
-  }
-
-  .employee-name {
-    width: 90px;
-    min-width: 90px;
-    max-width: 90px;
-  }
-
-  .shift-cell {
-    width: 52px;
-    min-width: 52px;
-    max-width: 52px;
-    height: 40px;
-    padding: 2px !important;
-  }
-
-  .shift-block {
-    padding: 2px 3px;
-    font-size: 0.66em;
-    border-radius: 6px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -1139,128 +515,6 @@ h1 {
     font-size: 1.05em;
   }
 
-  .controls {
-    gap: 6px;
-    padding: 8px;
-  }
-
-  .controls button {
-    padding: 6px 8px;
-    font-size: 0.72em;
-    flex: 1 1 calc(33.33% - 6px);
-    min-width: 56px;
-  }
-
-  .week-nav span {
-    min-width: 120px;
-    font-size: 0.78em;
-  }
-
-  .schedule-container {
-    padding: 8px;
-  }
-
-  .schedule-table {
-    min-width: 100%;
-    table-layout: fixed;
-  }
-
-  .schedule-table th,
-  .schedule-table td {
-    padding: 2px 1px;
-    font-size: 0.6em;
-  }
-
-  .employee-name {
-    width: 84px;
-    min-width: 84px;
-    max-width: 84px;
-  }
-
-  .shift-cell {
-    width: 44px;
-    min-width: 44px;
-    max-width: 44px;
-    height: 34px;
-    padding: 1px !important;
-  }
-
-  .shift-block {
-    padding: 1px 2px;
-    font-size: 0.56em;
-    border-radius: 5px;
-    gap: 1px;
-  }
-
-  .shift-badges {
-    gap: 2px;
-  }
-
-  .telework-badge,
-  .overtime-badge,
-  .yperoria-badge {
-    padding: 0 3px;
-    font-size: 0.64em;
-  }
-
-  .summary-cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* Print is handled via a dedicated popup window — no @media print rules needed here */
-
-.print-header {
-  display: none;
-}
-
-/* Multi-select cell styling */
-.shift-cell.selected-cell {
-  background: #e3f2fd !important;
-  box-shadow: inset 0 0 0 3px #2196f3;
-}
-
-.shift-cell.selected-cell:hover {
-  background: #bbdefb !important;
-}
-
-.cell-hover-preview {
-  position: absolute;
-  z-index: 3000;
-  transform: translate(-50%, -100%);
-  transform-origin: center bottom;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.12s ease;
-}
-
-.cell-hover-preview.active {
-  opacity: 1;
-}
-
-.cell-hover-preview .shift-block {
-  min-width: 160px;
-  min-height: 64px;
-  font-size: 0.95em;
-  border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-  padding: 8px 10px;
-}
-
-.cell-hover-preview .shift-badges .telework-badge,
-.cell-hover-preview .shift-badges .overtime-badge,
-.cell-hover-preview .shift-badges .yperoria-badge {
-  font-size: 0.9em;
-}
-
-.selection-actions {
-  display: none;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 15px;
-  background: #e3f2fd;
-  border-radius: 8px;
-  margin-left: auto;
 }
 
 .selection-count {
@@ -1268,110 +522,904 @@ h1 {
   color: #1976d2;
 }
 
-.btn-active {
-  background: #764ba2 !important;
-  color: white !important;
-}
-
-/* Work/Rest Intervals Diagram */
-.work-rest-container {
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 4px 8px;
-  overflow-x: auto;
-}
-
-.work-rest-header {
-  display: contents;
-}
-
-.work-rest-header-name {
-  /* Spacer cell above employee names column */
-  display: block;
-}
-
-.work-rest-row {
-  display: contents;
-}
-
-.work-rest-name {
-  font-weight: 600;
-  font-size: 0.8em;
-  color: #333;
+/* ─── Planning ─────────────────────────────────────────────────── */
+.plan-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.plan-row input[type='text'],
+.plan-row input[type='number'],
+.plan-row input[type='date'],
+.plan-row select {
+  width: auto;
+  padding: 5px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.plan-row input[type].plan-time {
+  width: 68px;
+}
+
+.plan-row .plan-day {
+  width: 120px;
+  margin: 0;
+}
+
+.plan-card {
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 10px;
+}
+
+.gen-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+}
+
+.gen-table th,
+.gen-table td {
+  border: 1px solid #e5e7eb;
+  padding: 4px 6px;
+  text-align: center;
   white-space: nowrap;
+}
+
+.gen-table .gen-new {
+  background: #eef2ff;
+}
+
+.gen-warnings {
+  margin: 8px 0 0 18px;
+  font-size: 13px;
+  color: #b45309;
+}
+
+.gen-ok {
+  font-size: 13px;
+  color: #15803d;
+}
+
+/* ─── Grid scaled to opening hours ─────────────────────────────── */
+#scheduleTable {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 900px;
+}
+
+#scheduleTable .emp-col {
+  min-width: 0;
+  width: auto;
+}
+
+#scheduleTable th {
   overflow: hidden;
   text-overflow: ellipsis;
+  padding-left: 0;
+  padding-right: 0;
 }
 
-.work-rest-bar {
-  display: flex;
-  height: 24px;
-  border-radius: 4px;
+#scheduleTable td.day-cell {
+  min-width: 0;
   overflow: hidden;
-  background: #f0f0f0;
+}
+
+/* Hour lines: --hour is the width of one hour in this box */
+#scheduleTable td.day-cell[style] {
+  background-image: repeating-linear-gradient(
+    to right,
+    rgba(100, 116, 139, 0.16) 0 1px,
+    transparent 1px var(--hour)
+  );
+}
+
+#scheduleTable td.closed-day {
+  background: #e5e7eb;
+}
+
+.day-hours {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 3px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.day-hours-closed {
+  justify-content: center;
+  font-weight: 400;
+}
+
+/* Hours wrap below and are hidden when the bar is too narrow for both */
+#scheduleTable .seg {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: 5px;
+  line-height: 24px;
+}
+
+.seg-hours {
+  font-size: 10px;
+  color: #6b7280;
+}
+
+#scheduleTable .seg-out-l {
+  border-left: 4px solid #dc2626;
+}
+
+#scheduleTable .seg-out-r {
+  border-right: 4px solid #dc2626;
+}
+
+.gap-badge {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+}
+
+#scheduleTable td.day-total {
+  padding: 4px 2px;
+  border-top: 4px solid #64748b;
+  background: #f8fafc;
+  text-align: center;
+  font-size: 11px;
+  color: #374151;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#scheduleTable td.day-total-short {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.day-short {
+  margin-right: 4px;
+  cursor: help;
+}
+
+.seg-lbl-out {
+  position: absolute;
+  z-index: 2;
+}
+
+/* Regular leave: faint, so working people stand out */
+.bar-leave {
+  background: #f3faf5;
+  border: 1px solid #d5eadb;
+  justify-content: center;
+}
+
+.bar-leave .bar-lbl {
+  color: #6f8a78;
+  font-weight: 500;
+}
+
+/* Consecutive days of the same absence look like one bar (each day stays clickable) */
+#scheduleTable td.run-cell {
+  overflow: visible;
+}
+
+.bar.run-prev,
+.bar.run-next {
+  overflow: visible;
+}
+
+.bar.run-prev {
+  border-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.bar.run-next {
+  border-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  margin-right: -1px; /* over the day line */
+}
+
+.run-lbl {
+  position: absolute;
+  left: 0;
+  z-index: 2;
+  padding: 0 6px;
+  box-sizing: border-box;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ─── Day popup, same axis as the week grid ────────────────────── */
+.timeline-corner {
+  background: #667eea;
+  padding: 8px 10px;
+  font-weight: 600;
+  color: #fff;
+  font-size: 0.85em;
+}
+
+.timeline-hours-header {
   position: relative;
 }
 
-.work-rest-day-separator {
+.timeline-hour-label {
+  text-align: left;
+  padding-left: 3px;
+  min-width: 0;
+  font-size: 0.75em;
+}
+
+.timeline-close-label {
+  position: absolute;
+  right: 3px;
+  top: 6px;
+  padding-left: 3px;
+  background: #667eea;
+  color: #fff;
+  font-size: 0.75em;
+  font-weight: 600;
+}
+
+.timeline-hour-cell,
+.staff-count-cell {
+  min-width: 0;
+}
+
+.timeline-legend {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 6px 8px;
+  background: #f5f5f5;
+  font-size: 0.85em;
+}
+
+.timeline-legend-item i {
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.timeline-employee-hours {
+  overflow: hidden;
+}
+
+.timeline-employee-name {
+  gap: 6px;
+}
+
+.timeline-employee-name .gap-badge {
+  position: static;
+}
+
+.timeline-name-off {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.timeline-empty {
+  grid-column: 1 / -1;
+  padding: 30px;
+  text-align: center;
+  color: #6b7280;
+  background: #f8f9fa;
+}
+
+.timeline-segments {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 1px;
-  background: rgba(0, 0, 0, 0.3);
-  pointer-events: none;
-  z-index: 1;
 }
 
-.work-rest-segment {
+.timeline-shift-bar.seg-out-l::before,
+.timeline-shift-bar.seg-out-r::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: #dc2626;
+  box-shadow: 0 0 0 1px #fff;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.timeline-shift-bar.seg-out-l::before {
+  left: 0;
+}
+
+.timeline-shift-bar.seg-out-r::after {
+  right: 0;
+}
+
+.time-label-out {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.75em;
+  font-weight: 600;
+  color: #374151;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.timeline-absence,
+.timeline-off,
+.timeline-spill {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  border-radius: 4px;
+}
+
+.timeline-absence,
+.timeline-off {
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-size: 0.7em;
-  font-weight: 600;
-  min-width: 0;
-  position: relative;
-  overflow: hidden;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  font-size: 11px;
 }
 
-.work-rest-segment.work {
-  background: #d4edda;
-  border: 2px solid #28a745;
-  color: #155724;
-  text-shadow: none;
+.timeline-off {
+  color: #6b7280;
 }
 
-.work-rest-segment.rest {
-  background: repeating-linear-gradient(
-    45deg,
-    #e9ecef,
-    #e9ecef 5px,
-    #f8f9fa 5px,
-    #f8f9fa 10px
-  );
-  color: #666;
-  text-shadow: none;
+.timeline-absence .bar-lbl {
+  font-size: 11px;
 }
 
-.work-rest-segment .segment-label {
-  white-space: nowrap;
-  padding: 0 4px;
+.timeline-absence.run-prev {
+  border-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
 }
 
-.work-rest-day-markers {
+.timeline-absence.run-next {
+  border-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.timeline-spill {
+  background: #c8e6c9;
+  border: 1px dashed #388e3c;
+}
+
+/* ─── Planning modal ───────────────────────────────────────────── */
+.modal-content.plan-modal {
   display: flex;
-  font-size: 0.7em;
-  color: #999;
-  padding-bottom: 4px;
-  border-bottom: 1px solid #eee;
-  margin-bottom: 2px;
+  flex-direction: column;
+  max-width: 940px;
+  height: 90vh;
+  overflow: hidden;
 }
 
-.work-rest-day-marker {
+.plan-modal .sched-tab-panel {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.plan-modal .sched-tab-btn {
+  font-size: 15px;
+}
+
+.plan-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e0e7ff;
+  color: #3730a3;
+  font-size: 12px;
+}
+
+.plan-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.plan-schedules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.plan-schedule {
+  padding: 10px 12px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2937;
+  text-align: left;
+  font-weight: 400;
+}
+
+.plan-schedule.active {
+  border-color: #667eea;
+  background: #eef2ff;
+}
+
+.plan-schedule-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.plan-schedule-text b {
+  font-size: 15px;
+}
+
+.plan-dates {
+  color: #4338ca;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.plan-add {
+  border: 2px dashed #a5b4fc;
+  border-radius: 8px;
+  background: #fff;
+  color: #4338ca;
+  text-align: center;
+  font-weight: 600;
+}
+
+.plan-add-wide {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+.plan-modal .plan-card {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.plan-days {
+  display: grid;
+  grid-template-columns: 120px 160px 1fr 52px;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+.plan-dayname {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.plan-dayname.plan-off {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.plan-dur {
+  text-align: right;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.plan-times {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.plan-modal select,
+.plan-modal input[type='text'],
+.plan-modal input[type='number'],
+.plan-modal input[type='date'] {
+  padding: 6px 8px;
+  border: 1px solid #9ca3af;
+  border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.plan-modal input[type].plan-time {
+  width: 68px;
   text-align: center;
 }
 
+.plan-modal input.plan-invalid {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.plan-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.plan-info-text {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.plan-big {
+  font-size: 17px;
+  color: #1f2937;
+}
+
+.plan-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #5b21b6;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.plan-badge-people {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.plan-warn {
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.plan-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 14px;
+  margin-top: 10px;
+}
+
+.plan-fields > label,
+.plan-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.plan-fields .plan-grow {
+  flex: 1 1 150px;
+}
+
+.plan-chips {
+  display: flex;
+  gap: 4px;
+}
+
+.plan-chip {
+  padding: 7px 8px;
+  border: 1px solid #9ca3af;
+  border-radius: 6px;
+  background: #fff;
+  color: #4b5563;
+}
+
+.plan-chip.active {
+  border-color: #4f46e5;
+  background: #4f46e5;
+  color: #fff;
+}
+
+.plan-scale {
+  position: relative;
+  height: 16px;
+  font-size: 11px;
+  color: #4b5563;
+}
+
+.plan-scale span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+/* Lines up with the bars inside the cards: padding + border */
+.plan-scale-list {
+  margin: 0 15px 2px;
+}
+
+.plan-bar {
+  position: relative;
+  height: 26px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #f3f4f6 repeating-linear-gradient(to right, rgba(100, 116, 139, 0.2) 0 1px, transparent 1px var(--hour));
+}
+
+.plan-bar-closed {
+  background: #e5e7eb;
+  color: #4b5563;
+  font-size: 12px;
+  line-height: 26px;
+  text-align: center;
+}
+
+.plan-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.plan-seg-open {
+  background: #15803d;
+}
+
+.plan-seg-demand {
+  background: #2563eb;
+}
+
+.plan-heat {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.plan-heat th,
+.plan-heat td {
+  height: 24px;
+  padding: 0;
+  border: 1px solid #e5e7eb;
+  text-align: center;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.plan-heat thead th {
+  border: 0;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 400;
+  color: #4b5563;
+}
+
+.plan-heat th:first-child {
+  width: 34px;
+}
+
+.plan-heat .plan-heat-closed {
+  background: #d1d5db;
+}
+
+.plan-empty {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+@media (max-width: 700px) {
+  .plan-days {
+    grid-template-columns: 1fr auto;
+  }
+
+  .plan-days > [data-vis^='scale'],
+  .plan-days > [data-vis^='dayBar'],
+  .plan-days > [data-vis^='dayDur'],
+  .plan-days > div:empty {
+    display: none;
+  }
+}
+
+/* ─── Special Sundays ──────────────────────────────────────────── */
+.plan-seg-sunday {
+  background: #c2410c;
+}
+
+.plan-past {
+  opacity: 0.65;
+}
+
+.plan-note {
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-left: 4px solid #c2410c;
+  background: #fff7ed;
+  font-size: 14px;
+}
+
+.sunday-badge {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sunday-todo {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.sunday-ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.sunday-bad {
+  background: #dc2626;
+  color: #fff;
+}
+
+.sunday-note {
+  font-size: 10px;
+  font-weight: 700;
+  color: #9a3412;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bar-empty .bar-holiday-lbl,
+.timeline-off.bar-holiday-lbl {
+  color: #7e22ce;
+  font-weight: 600;
+}
+
+/* The shift form also opens on top of the day popup */
+#shiftModal {
+  z-index: 1010;
+}
+.timeline-clickable {
+  cursor: pointer;
+}
+.timeline-edit {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.timeline-edit span {
+  opacity: 0.45;
+}
+.timeline-edit:hover span,
+.timeline-edit:focus-visible span {
+  opacity: 1;
+}
+
+/* Week grid: strong line between days, every other day shaded. Low specificity on
+   purpose: holiday, closed, selected and hover colours win. */
+#scheduleTable th:not(:last-child),
+#scheduleTable td:not(:last-child) {
+  border-right: 1px solid #64748b;
+}
+td.day-cell:where(:nth-child(odd)) {
+  background-color: #f6f9fd;
+}
+#scheduleTable td.day-total:nth-child(odd):not(.day-total-short):not(:first-child) {
+  background: #f6f9fd;
+}
+
+/* ─── Week grid: what the day popup can do ─────────────────────── */
+.seg-drag {
+  cursor: move;
+  user-select: none;
+}
+#scheduleTable .seg .drag-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(8px, 30%);
+  cursor: ew-resize;
+  z-index: 2;
+}
+#scheduleTable .seg .drag-handle.left {
+  left: 0;
+}
+#scheduleTable .seg .drag-handle.right {
+  right: 0;
+}
+#scheduleTable .seg .drag-handle:hover {
+  background: rgba(124, 58, 237, 0.3);
+}
+#scheduleTable .seg.dragging {
+  opacity: 0.8;
+  z-index: 4;
+}
+.seg.dragging .seg-hours {
+  display: none;
+}
+/* Hours over the limits; the normal part keeps the colour of the bar */
+.seg-over {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.seg-over .timeline-segments {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.seg-over .seg-within {
+  display: none;
+}
+#scheduleTable td.day-cell:focus-visible {
+  outline: 2px solid #667eea;
+  outline-offset: -2px;
+}
+.day-staff {
+  display: flex;
+  margin-top: 3px;
+}
+#scheduleTable .day-staff .staff-count-cell {
+  padding: 0;
+  font-size: 9px;
+  line-height: 14px;
+  border-right: 1px solid #e0e5ec;
+  overflow: hidden;
+}
+#scheduleTable caption.timeline-legend {
+  caption-side: bottom;
+  padding: 4px 8px;
+  background: #fff;
+  display: table-caption;
+  text-align: left;
+}
+#scheduleTable caption .timeline-legend-item {
+  margin-right: 14px;
+}
+#scheduleTable caption .legend-within {
+  display: none;
+}
+
+/* Reordering employees */
+#scheduleTable tr.row-dragging {
+  opacity: 0.45;
+}
+#scheduleTable tr.row-drop-before > td {
+  box-shadow: inset 0 4px #f59e0b;
+}
+#scheduleTable tr.row-drop-after > td {
+  box-shadow: inset 0 -4px #f59e0b;
+}
+#scheduleTable td.emp-name-cell:focus-visible {
+  outline: 2px solid #667eea;
+  outline-offset: -2px;
+}

@@ -4,15 +4,16 @@ function mergeImportedState(baseState, incomingState) {
 
   const byVat = new Map()
   ;(base.employees || []).forEach((e) => byVat.set(String(e.vat), { ...e }))
-  ;(incoming.employees || []).forEach((e) => byVat.set(String(e.vat), { ...e }))
+  ;(incoming.employees || []).forEach((e) => byVat.set(String(e.vat), { ...byVat.get(String(e.vat)), ...e }))
 
   return {
     ...base,
     companyName: incoming.companyName || base.companyName || '',
     customHolidayNames: { ...(base.customHolidayNames || {}), ...(incoming.customHolidayNames || {}) },
-    employees: [...byVat.values()].sort((a, b) => String(a.vat).localeCompare(String(b.vat))),
+    employees: [...byVat.values()], // known ones keep the user's order, new ones follow
     weekHolidays: { ...(base.weekHolidays || {}), ...(incoming.weekHolidays || {}) },
     shifts: { ...(base.shifts || {}), ...(incoming.shifts || {}) },
+    ...(incoming.planning || base.planning ? { planning: incoming.planning || base.planning } : {}),
   }
 }
 
@@ -127,7 +128,7 @@ async function importXlsxScheduleFile(file) {
     if (!dateRaw || !occup) continue
 
     // Normalize date
-    const dateStr = normalizeCardDate(dateRaw)
+    const dateStr = normalizeDateInput(dateRaw)
     if (!dateStr || dateStr.length < 8) continue
 
     // Store employee info
@@ -153,8 +154,10 @@ async function importXlsxScheduleFile(file) {
 
   if (!employeeMap.size) throw new Error('Δεν βρέθηκαν εγγραφές με ΑΦΜ στο αρχείο.')
 
-  // Build incoming state with monthly employee defaults
-  const incomingEmployees = [...employeeMap.values()].map((e) => ({
+  // Build incoming state with defaults for new employees only:
+  // known ones keep their contract and planning settings
+  const known = new Set(data.employees.map((e) => String(e.vat)))
+  const incomingEmployees = [...employeeMap.values()].filter((e) => !known.has(e.vat)).map((e) => ({
     vat: e.vat,
     nickName: e.nickName,
     weekWorkingHours: 40,
