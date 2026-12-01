@@ -864,7 +864,7 @@ function renderEmployeeList() {
   const list = document.getElementById('empListBody')
   if (!list) return
   if (!data.employees.length) {
-    list.innerHTML = '<p style="color:#999;text-align:center;padding:16px">Δεν υπάρχουν εργαζόμενοι</p>'
+    list.innerHTML = '<p style="color:light-dark(#999, #bfb2d8);text-align:center;padding:16px">Δεν υπάρχουν εργαζόμενοι</p>'
     return
   }
   const today = formatDate(new Date())
@@ -876,7 +876,7 @@ function renderEmployeeList() {
       return `<div class="emp-list-item">
       <div>
         <strong>${escHtml(employeeLabel(emp))}</strong>
-        <span style="color:#888;font-size:12px;margin-left:6px">ΑΦΜ: ${emp.vat}${emp.leftOn ? ` · ${emp.leftOn < today ? 'έως' : 'αποχωρεί'} ${formatDisplayDate(parseISODateLocal(emp.leftOn))}` : ''}</span>
+        <span style="color:light-dark(#888, #bfb2d8);font-size:12px;margin-left:6px">ΑΦΜ: ${emp.vat}${emp.leftOn ? ` · ${emp.leftOn < today ? 'έως' : 'αποχωρεί'} ${formatDisplayDate(parseISODateLocal(emp.leftOn))}` : ''}</span>
       </div>
       <div>
         <button class="btn-sm btn-secondary" onclick="closeModal('employeeListModal');openEmployeeModal('${emp.vat}')">✏ Επεξεργασία</button>
@@ -1163,32 +1163,32 @@ function _renderCheckResults(violations) {
   const el = document.getElementById('schedCheckResults')
   if (!violations.length) {
     el.innerHTML =
-      '<div style="color:#16a34a;font-weight:600;padding:16px 0;font-size:14px">✅ Δεν βρέθηκαν παραβάσεις!</div>'
+      '<div style="color:light-dark(#16a34a, #9cf7be);font-weight:600;padding:16px 0;font-size:14px">✅ Δεν βρέθηκαν παραβάσεις!</div>'
     return
   }
 
   const errors = violations.filter((v) => v.sev === 'error')
   const warnings = violations.filter((v) => v.sev === 'warn')
 
-  let html = `<div style="font-size:12px;color:#6b7280;margin-bottom:10px">
-    ${errors.length ? `<span style="color:#dc2626;font-weight:600">🔴 ${errors.length} σφάλμα${errors.length !== 1 ? 'τα' : ''}</span>` : ''}
+  let html = `<div style="font-size:12px;color:light-dark(#6b7280, #bfb2d8);margin-bottom:10px">
+    ${errors.length ? `<span style="color:light-dark(#dc2626, #f79c9c);font-weight:600">🔴 ${errors.length} σφάλμα${errors.length !== 1 ? 'τα' : ''}</span>` : ''}
     ${errors.length && warnings.length ? '&nbsp;&nbsp;' : ''}
-    ${warnings.length ? `<span style="color:#d97706;font-weight:600">🟡 ${warnings.length} προειδοποίηση${warnings.length !== 1 ? 'εις' : ''}</span>` : ''}
+    ${warnings.length ? `<span style="color:light-dark(#d97706, #f7cd9c);font-weight:600">🟡 ${warnings.length} προειδοποίηση${warnings.length !== 1 ? 'εις' : ''}</span>` : ''}
   </div><div style="display:flex;flex-direction:column;gap:5px">`
 
   ;[...errors, ...warnings].forEach((v) => {
-    const bg = v.sev === 'error' ? '#fef2f2' : '#fffbeb'
-    const border = v.sev === 'error' ? '#dc2626' : '#d97706'
+    const bg = v.sev === 'error' ? 'light-dark(#fef2f2, #57293b)' : 'light-dark(#fffbeb, #574629)'
+    const border = v.sev === 'error' ? 'light-dark(#dc2626, #f97a92)' : 'light-dark(#d97706, #f7c368)'
     const icon = v.sev === 'error' ? '🔴' : '🟡'
     const dateLbl = v.date
-      ? `<span style="color:#6b7280;font-size:11px;margin-left:6px">${v.date}</span>`
+      ? `<span style="color:light-dark(#6b7280, #bfb2d8);font-size:11px;margin-left:6px">${v.date}</span>`
       : ''
     html += `<div style="display:flex;gap:8px;align-items:flex-start;padding:7px 10px;
                          background:${bg};border-radius:6px;border-left:3px solid ${border}">
       <span style="flex-shrink:0">${icon}</span>
       <div>
         <span style="font-weight:600;font-size:12px">${escHtml(employeeLabel(v.emp))}</span>${dateLbl}
-        <div style="font-size:12px;color:#374151;margin-top:2px">${v.msg}</div>
+        <div style="font-size:12px;color:light-dark(#374151, #f1ebfc);margin-top:2px">${v.msg}</div>
       </div>
     </div>`
   })
@@ -1210,12 +1210,12 @@ function renderSummary() {
   const monthVal = document.getElementById('summaryMonth').value
   const out = document.getElementById('summaryResults')
   if (!monthVal) {
-    out.innerHTML = '<p style="color:#9ca3af;font-size:13px">Επιλέξτε μήνα.</p>'
+    out.innerHTML = '<p style="color:light-dark(#9ca3af, #bfb2d8);font-size:13px">Επιλέξτε μήνα.</p>'
     return
   }
 
   if (!data.employees.length) {
-    out.innerHTML = '<p style="color:#9ca3af;font-size:13px">Δεν υπάρχουν εργαζόμενοι.</p>'
+    out.innerHTML = '<p style="color:light-dark(#9ca3af, #bfb2d8);font-size:13px">Δεν υπάρχουν εργαζόμενοι.</p>'
     return
   }
   out.innerHTML = _renderFoldingSummary(monthVal)
@@ -1386,7 +1386,7 @@ function _buildTableHead(thBg) {
 
 // Render a data row (no toggle behavior)
 function _bucketCells(buckets, contractHours, style) {
-  const tdS = `text-align:center;padding:2px 3px;font-size:11px;border:1px solid #e5e7eb;${style}`
+  const tdS = `text-align:center;padding:2px 3px;font-size:11px;border:1px solid light-dark(#e5e7eb, #453562);${style}`
   let html = `<td style="${tdS}">${_fmtV(contractHours)}</td>`
   html += `<td style="${tdS};font-weight:700">${_fmtV(_bucketTotal(buckets))}</td>`
   _H_CATS.forEach((c) => {
@@ -1406,7 +1406,7 @@ function _renderFoldingSummary(monthVal) {
   const [year, month] = monthVal.split('-').map(Number)
   const firstDay = new Date(year, month - 1, 1)
   const lastDay = new Date(year, month, 0)
-  const thBg = 'background:#1f3a5f'
+  const thBg = 'background:light-dark(var(--navy), #4a3872)'
 
   // Collect unique week starts
   const weekStarts = []
@@ -1418,7 +1418,7 @@ function _renderFoldingSummary(monthVal) {
   }
 
   const employees = data.employees
-  if (!employees.length) return '<p style="color:#9ca3af;font-size:13px">Δεν υπάρχουν εργαζόμενοι.</p>'
+  if (!employees.length) return '<p style="color:light-dark(#9ca3af, #bfb2d8);font-size:13px">Δεν υπάρχουν εργαζόμενοι.</p>'
 
   const grandBuckets = _emptyBuckets()
   let grandContract = 0
@@ -1480,28 +1480,28 @@ function _renderFoldingSummary(monthVal) {
     // Build employee folding rows
     const empFoldId = `sf_${_foldId++}`
     const empLabel = escHtml(employeeLabel(emp))
-    const empColor = '#1f3a5f'
-    const empBg = '#eaf1f8'
+    const empColor = 'light-dark(var(--navy), #f1ebfc)'
+    const empBg = 'light-dark(var(--tint), #3d2e5e)'
 
     // Level 1: Employee month total (always visible, toggles only week rows)
     bodyHtml += `<tr class="summary-emp" style="cursor:pointer;background:${empBg}" onclick="document.querySelectorAll('.${empFoldId}_wk').forEach(r=>{r.style.display=r.style.display==='none'?'':'none'});var closing=this.querySelector('.sf-arrow').textContent==='\\u25BC';if(closing){document.querySelectorAll('.${empFoldId}_dy').forEach(r=>{r.style.display='none'});document.querySelectorAll('.${empFoldId}_wk .sf-arrow').forEach(a=>{a.textContent='\\u25B6'})}this.querySelector('.sf-arrow').textContent=closing?'\\u25B6':'\\u25BC'">`
-    bodyHtml += `<td style="text-align:left;padding:3px 4px;font-size:12px;font-weight:700;border:1px solid #e5e7eb;white-space:nowrap;position:sticky;left:0;z-index:1;background:${empBg};color:${empColor}"><span class="sf-arrow" style="font-size:9px;margin-right:4px;display:inline-block;width:10px">&#x25B6;</span>${empLabel}</td>`
+    bodyHtml += `<td style="text-align:left;padding:3px 4px;font-size:12px;font-weight:700;border:1px solid light-dark(#e5e7eb, #453562);white-space:nowrap;position:sticky;left:0;z-index:1;background:${empBg};color:${empColor}"><span class="sf-arrow" style="font-size:9px;margin-right:4px;display:inline-block;width:10px">&#x25B6;</span>${empLabel}</td>`
     bodyHtml += _bucketCells(empBuckets, empContract, `font-weight:600;background:${empBg}`)
     bodyHtml += '</tr>'
 
     // Level 2: Week rows (hidden by default, each toggles day rows)
     weekRows.forEach((wr) => {
       const wkFoldId = `sf_${_foldId++}`
-      bodyHtml += `<tr class="${empFoldId}_wk" style="display:none;cursor:pointer;background:#f9fafb" onclick="event.stopPropagation();document.querySelectorAll('.${wkFoldId}').forEach(r=>{r.style.display=r.style.display==='none'?'':'none'});this.querySelector('.sf-arrow').textContent=this.querySelector('.sf-arrow').textContent==='\\u25B6'?'\\u25BC':'\\u25B6'">`
-      bodyHtml += `<td style="text-align:left;padding:2px 4px 2px 20px;font-size:11px;font-weight:600;border:1px solid #e5e7eb;white-space:nowrap;position:sticky;left:0;z-index:1;background:#f9fafb;color:#374151"><span class="sf-arrow" style="font-size:8px;margin-right:3px;display:inline-block;width:10px">&#x25B6;</span>${wr.label}</td>`
-      bodyHtml += _bucketCells(wr.buckets, wr.contract, 'background:#f9fafb')
+      bodyHtml += `<tr class="${empFoldId}_wk" style="display:none;cursor:pointer;background:light-dark(#f9fafb, #2a1f43)" onclick="event.stopPropagation();document.querySelectorAll('.${wkFoldId}').forEach(r=>{r.style.display=r.style.display==='none'?'':'none'});this.querySelector('.sf-arrow').textContent=this.querySelector('.sf-arrow').textContent==='\\u25B6'?'\\u25BC':'\\u25B6'">`
+      bodyHtml += `<td style="text-align:left;padding:2px 4px 2px 20px;font-size:11px;font-weight:600;border:1px solid light-dark(#e5e7eb, #453562);white-space:nowrap;position:sticky;left:0;z-index:1;background:light-dark(#f9fafb, #2a1f43);color:light-dark(#374151, #f1ebfc)"><span class="sf-arrow" style="font-size:8px;margin-right:3px;display:inline-block;width:10px">&#x25B6;</span>${wr.label}</td>`
+      bodyHtml += _bucketCells(wr.buckets, wr.contract, 'background:light-dark(#f9fafb, #2a1f43)')
       bodyHtml += '</tr>'
 
       // Level 3: Day rows (hidden by default)
       wr.dayRows.forEach((dr) => {
-        bodyHtml += `<tr class="${empFoldId}_dy ${wkFoldId}" style="display:none;background:#fff">`
-        bodyHtml += `<td style="text-align:left;padding:1px 4px 1px 40px;font-size:10px;border:1px solid #e5e7eb;white-space:nowrap;position:sticky;left:0;z-index:1;background:#fff;color:#6b7280">${dr.label}</td>`
-        bodyHtml += _bucketCells(dr.buckets, '', 'font-size:10px;background:#fff')
+        bodyHtml += `<tr class="${empFoldId}_dy ${wkFoldId}" style="display:none;background:light-dark(#fff, #241a3a)">`
+        bodyHtml += `<td style="text-align:left;padding:1px 4px 1px 40px;font-size:10px;border:1px solid light-dark(#e5e7eb, #453562);white-space:nowrap;position:sticky;left:0;z-index:1;background:light-dark(#fff, #241a3a);color:light-dark(#6b7280, #bfb2d8)">${dr.label}</td>`
+        bodyHtml += _bucketCells(dr.buckets, '', 'font-size:10px;background:light-dark(#fff, #241a3a)')
         bodyHtml += '</tr>'
       })
     })
@@ -1509,13 +1509,13 @@ function _renderFoldingSummary(monthVal) {
 
   // Grand total row (always visible, not foldable)
   grandContract = Math.round(grandContract * 100) / 100
-  const totalBg = '#eaf1f8'
+  const totalBg = 'light-dark(var(--tint), #3d2e5e)'
   bodyHtml += `<tr style="background:${totalBg}">`
-  bodyHtml += `<td style="text-align:left;padding:3px 4px;font-size:12px;font-weight:700;border:1px solid #e5e7eb;white-space:nowrap;position:sticky;left:0;z-index:1;background:${totalBg}">Σύνολο</td>`
+  bodyHtml += `<td style="text-align:left;padding:3px 4px;font-size:12px;font-weight:700;border:1px solid light-dark(#e5e7eb, #453562);white-space:nowrap;position:sticky;left:0;z-index:1;background:${totalBg}">Σύνολο</td>`
   bodyHtml += _bucketCells(grandBuckets, grandContract, `font-weight:700;background:${totalBg}`)
   bodyHtml += '</tr>'
 
-  return `<table style="border-collapse:collapse;border:1px solid #d1d5db;font-family:inherit;width:100%">
+  return `<table style="border-collapse:collapse;border:1px solid light-dark(#d1d5db, #453562);font-family:inherit;width:100%">
     <thead>${_buildTableHead(thBg)}</thead><tbody>${bodyHtml}</tbody></table>`
 }
 

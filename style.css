@@ -6,7 +6,7 @@
 
 body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, light-dark(#667eea, #354382) 0%, light-dark(#764ba2, #5b3582) 100%);
   min-height: 100vh;
   padding: 20px;
 }
@@ -67,31 +67,31 @@ h1 {
 }
 
 .btn-primary {
-  background: #667eea;
+  background: light-dark(#667eea, #354382);
   color: white;
 }
 
 .btn-primary:hover {
-  background: #5a6fd6;
+  background: light-dark(#5a6fd6, #354282);
   transform: translateY(-2px);
 }
 
 .btn-secondary {
-  background: #e0e5ec;
-  color: #333;
+  background: light-dark(#e0e5ec, #3d2e5e);
+  color: light-dark(#333, #f1ebfc);
 }
 
 .btn-secondary:hover {
-  background: #d0d5dc;
+  background: light-dark(#d0d5dc, #3d2e5e);
 }
 
 .btn-danger {
-  background: #e74c3c;
+  background: light-dark(#e74c3c, #823c35);
   color: white;
 }
 
 .btn-danger:hover {
-  background: #c0392b;
+  background: light-dark(#c0392b, #823c35);
 }
 
 /* Modal Styles */
@@ -102,7 +102,7 @@ h1 {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.5);
+  background: light-dark(rgba(0, 0, 0, 0.5), rgba(8, 4, 18, 0.5));
   justify-content: center;
   align-items: center;
   z-index: 1000;
@@ -113,7 +113,7 @@ h1 {
 }
 
 .modal-content {
-  background: white;
+  background: light-dark(white, #241a3a);
   border-radius: 12px;
   padding: 30px;
   max-width: 500px;
@@ -133,7 +133,7 @@ h1 {
 
 .modal-content h2 {
   margin-bottom: 20px;
-  color: #333;
+  color: light-dark(#333, #f1ebfc);
 }
 
 .form-group {
@@ -144,14 +144,14 @@ h1 {
   display: block;
   margin-bottom: 5px;
   font-weight: 600;
-  color: #555;
+  color: light-dark(#555, #bfb2d8);
 }
 
 .form-group input,
 .form-group select {
   width: 100%;
   padding: 10px;
-  border: 2px solid #e0e5ec;
+  border: 2px solid light-dark(#e0e5ec, #453562);
   border-radius: 8px;
   font-size: 1em;
   transition: border-color 0.3s;
@@ -160,7 +160,7 @@ h1 {
 .form-group input:focus,
 .form-group select:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: light-dark(#667eea, #798eec);
 }
 
 .time-input-24h {
@@ -172,7 +172,7 @@ h1 {
 }
 
 .time-input-24h:invalid {
-  border-color: #e74c3c !important;
+  border-color: light-dark(#e74c3c, #ec8479) !important;
 }
 
 .form-row {
@@ -213,29 +213,29 @@ h1 {
 }
 
 .legend-color.working {
-  background: #d4edda;
-  border: 2px solid #28a745;
+  background: light-dark(#d4edda, #295734);
+  border: 2px solid light-dark(#28a745, #79ec93);
 }
 
 .legend-color.holiday {
-  background: linear-gradient(135deg, #26a69a, #00897b);
+  background: linear-gradient(135deg, light-dark(#26a69a, #35827b), light-dark(#00897b, #35827a));
 }
 
 .legend-color.sick {
-  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  background: linear-gradient(135deg, light-dark(#e74c3c, #823c35), light-dark(#c0392b, #823c35));
 }
 
 .legend-color.other {
-  background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+  background: linear-gradient(135deg, light-dark(#95a5a6, #357e82), light-dark(#7f8c8d, #357d82));
 }
 
 .legend-color.rest {
   background: repeating-linear-gradient(45deg,
-      #f8f9fa,
-      #f8f9fa 3px,
-      #e9ecef 3px,
-      #e9ecef 6px);
-  border: 1px solid #ddd;
+      light-dark(#f8f9fa, #2a1f43),
+      light-dark(#f8f9fa, #2a1f43) 3px,
+      light-dark(#e9ecef, #32254f) 3px,
+      light-dark(#e9ecef, #32254f) 6px);
+  border: 1px solid light-dark(#ddd, #453562);
 }
 
 .employee-row {
@@ -243,7 +243,7 @@ h1 {
 }
 
 .employee-row:hover {
-  background: #f8f9fa;
+  background: light-dark(#f8f9fa, #2a1f43);
 }
 
 /* Checkbox styling */
@@ -271,7 +271,7 @@ h1 {
 }
 
 .timeline-header h2 {
-  color: #333;
+  color: light-dark(#333, #f1ebfc);
   font-size: 1.2em;
 }
 
@@ -282,8 +282,8 @@ h1 {
 
 .timeline-day-btn {
   padding: 8px 12px;
-  border: 2px solid #e0e5ec;
-  background: white;
+  border: 2px solid light-dark(#e0e5ec, #453562);
+  background: light-dark(white, #241a3a);
   border-radius: 6px;
   cursor: pointer;
   font-weight: 600;
@@ -291,18 +291,18 @@ h1 {
 }
 
 .timeline-day-btn:hover {
-  border-color: #667eea;
+  border-color: light-dark(#667eea, #798eec);
 }
 
 .timeline-day-btn.active {
-  background: #667eea;
+  background: light-dark(#667eea, #354382);
   color: white;
-  border-color: #667eea;
+  border-color: light-dark(#667eea, #798eec);
 }
 
 .timeline-day-btn.closed {
-  background: #f5f5f5;
-  color: #999;
+  background: light-dark(#f5f5f5, #2a1f43);
+  color: light-dark(#999, #bfb2d8);
   cursor: not-allowed;
 }
 
@@ -310,7 +310,7 @@ h1 {
   display: grid;
   grid-template-columns: 200px 1fr;
   gap: 2px;
-  background: #e0e5ec;
+  background: light-dark(#e0e5ec, #3d2e5e);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -318,7 +318,7 @@ h1 {
 .timeline-hours-header {
   grid-column: 2;
   display: flex;
-  background: #667eea;
+  background: light-dark(#667eea, #354382);
 }
 
 .timeline-hour-label {
@@ -336,7 +336,7 @@ h1 {
 }
 
 .timeline-employee-name {
-  background: #f8f9fa;
+  background: light-dark(#f8f9fa, #2a1f43);
   padding: 8px;
   font-weight: 600;
   display: flex;
@@ -346,23 +346,23 @@ h1 {
 
 .timeline-employee-hours {
   display: flex;
-  background: white;
+  background: light-dark(white, #241a3a);
   position: relative;
 }
 
 .timeline-hour-cell {
   flex: 1;
   height: 32px;
-  border-right: 1px solid #f0f0f0;
+  border-right: 1px solid light-dark(#f0f0f0, #453562);
   position: relative;
 }
 
 .timeline-hour-cell.business-open {
-  background: #f8fff8;
+  background: light-dark(#f8fff8, #241a3a);
 }
 
 .timeline-hour-cell.business-closed {
-  background: #f5f5f5;
+  background: light-dark(#f5f5f5, #2a1f43);
 }
 
 .timeline-shift-bar {
@@ -387,32 +387,32 @@ h1 {
 
 /* Payroll category colors - configured in config.js TIMELINE_COLORS */
 .timeline-segment.seg-within {
-  background: var(--color-within, linear-gradient(135deg, #4caf50, #388e3c));
+  background: var(--color-within, linear-gradient(135deg, light-dark(#4caf50, #358238), light-dark(#388e3c, #358239)));
 }
 
 .timeline-segment.seg-additional {
-  background: var(--color-additional, linear-gradient(135deg, #2196f3, #1976d2));
+  background: var(--color-additional, linear-gradient(135deg, light-dark(#2196f3, #356082), light-dark(#1976d2, #355c82)));
 }
 
 .timeline-segment.seg-ye {
-  background: var(--color-ye, linear-gradient(135deg, #ff9800, #f57c00));
+  background: var(--color-ye, linear-gradient(135deg, light-dark(#ff9800, #826335), light-dark(#f57c00, #825c35)));
 }
 
 .timeline-segment.seg-yp {
-  background: var(--color-yp, linear-gradient(135deg, #f44336, #d32f2f));
+  background: var(--color-yp, linear-gradient(135deg, light-dark(#f44336, #823b35), light-dark(#d32f2f, #823535)));
 }
 
 .timeline-segment.seg-illegal {
-  background: var(--color-illegal, linear-gradient(135deg, #c62828, #880e4f));
+  background: var(--color-illegal, linear-gradient(135deg, light-dark(#c62828, #823535), light-dark(#880e4f, #82355e)));
 }
 
 /* Night hour cell background tint */
 .timeline-hour-cell.night-hour {
-  background: #e8eaf6 !important;
+  background: light-dark(#e8eaf6, #32254f) !important;
 }
 
 .timeline-shift-bar:hover {
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 2px 8px light-dark(rgba(0, 0, 0, 0.3), rgba(8, 4, 18, 0.3));
 }
 
 .timeline-shift-bar .drag-handle {
@@ -454,7 +454,7 @@ h1 {
 
 .timeline-shift-bar.dragging {
   opacity: 0.8;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 12px light-dark(rgba(0, 0, 0, 0.4), rgba(8, 4, 18, 0.4));
 }
 
 .staff-count-row {
@@ -462,7 +462,7 @@ h1 {
 }
 
 .staff-count-label {
-  background: #667eea;
+  background: light-dark(#667eea, #354382);
   color: white;
   padding: 8px 10px;
   font-weight: 600;
@@ -471,7 +471,7 @@ h1 {
 
 .staff-count-cells {
   display: flex;
-  background: #f0f4ff;
+  background: light-dark(#f0f4ff, #2a1f43);
 }
 
 .staff-count-cell {
@@ -480,22 +480,22 @@ h1 {
   padding: 8px 2px;
   font-weight: 700;
   font-size: 0.9em;
-  border-right: 1px solid #e0e5ec;
+  border-right: 1px solid light-dark(#e0e5ec, #453562);
 }
 
 .staff-count-cell.low {
-  background: #ffebee;
-  color: #c0392b;
+  background: light-dark(#ffebee, #572930);
+  color: light-dark(#c0392b, #f7a49c);
 }
 
 .staff-count-cell.medium {
-  background: #fff8e1;
-  color: #f39c12;
+  background: light-dark(#fff8e1, #574c29);
+  color: light-dark(#f39c12, #f7d49c);
 }
 
 .staff-count-cell.good {
-  background: #e8f5e9;
-  color: #27ae60;
+  background: light-dark(#e8f5e9, #29572c);
+  color: light-dark(#27ae60, #9cf7c2);
 }
 
 @media (max-width: 768px) {
@@ -519,7 +519,7 @@ h1 {
 
 .selection-count {
   font-weight: 600;
-  color: #1976d2;
+  color: light-dark(#1976d2, #cdb8ff);
 }
 
 /* ─── Planning ─────────────────────────────────────────────────── */
@@ -538,7 +538,7 @@ h1 {
 .plan-row select {
   width: auto;
   padding: 5px 8px;
-  border: 1px solid #d1d5db;
+  border: 1px solid light-dark(#d1d5db, #453562);
   border-radius: 6px;
   font-size: 13px;
 }
@@ -553,7 +553,7 @@ h1 {
 }
 
 .plan-card {
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid light-dark(#e5e7eb, #453562);
   margin-bottom: 10px;
 }
 
@@ -565,25 +565,25 @@ h1 {
 
 .gen-table th,
 .gen-table td {
-  border: 1px solid #e5e7eb;
+  border: 1px solid light-dark(#e5e7eb, #453562);
   padding: 4px 6px;
   text-align: center;
   white-space: nowrap;
 }
 
 .gen-table .gen-new {
-  background: #eef2ff;
+  background: light-dark(#eef2ff, #2a1f43);
 }
 
 .gen-warnings {
   margin: 8px 0 0 18px;
   font-size: 13px;
-  color: #b45309;
+  color: light-dark(#b45309, #f7c39c);
 }
 
 .gen-ok {
   font-size: 13px;
-  color: #15803d;
+  color: light-dark(#15803d, #9cf7be);
 }
 
 /* ─── Grid scaled to opening hours ─────────────────────────────── */
@@ -614,13 +614,13 @@ h1 {
 #scheduleTable td.day-cell[style] {
   background-image: repeating-linear-gradient(
     to right,
-    rgba(100, 116, 139, 0.16) 0 1px,
+    light-dark(rgba(100, 116, 139, 0.16), rgba(160, 150, 255, 0.16)) 0 1px,
     transparent 1px var(--hour)
   );
 }
 
 #scheduleTable td.closed-day {
-  background: #e5e7eb;
+  background: light-dark(#e5e7eb, #3d2e5e);
 }
 
 .day-hours {
@@ -646,15 +646,15 @@ h1 {
 
 .seg-hours {
   font-size: 10px;
-  color: #6b7280;
+  color: light-dark(#6b7280, #bfb2d8);
 }
 
 #scheduleTable .seg-out-l {
-  border-left: 4px solid #dc2626;
+  border-left: 4px solid light-dark(#dc2626, #ec7979);
 }
 
 #scheduleTable .seg-out-r {
-  border-right: 4px solid #dc2626;
+  border-right: 4px solid light-dark(#dc2626, #ec7979);
 }
 
 .gap-badge {
@@ -664,7 +664,7 @@ h1 {
   left: 0;
   padding: 0 3px;
   border-radius: 3px;
-  background: #dc2626;
+  background: light-dark(#dc2626, #823535);
   color: #fff;
   font-size: 9px;
   font-weight: 700;
@@ -673,18 +673,18 @@ h1 {
 
 #scheduleTable td.day-total {
   padding: 4px 2px;
-  border-top: 4px solid #64748b;
-  background: #f8fafc;
+  border-top: 4px solid light-dark(#64748b, #79a8ec);
+  background: light-dark(#f8fafc, #2a1f43);
   text-align: center;
   font-size: 11px;
-  color: #374151;
+  color: light-dark(#374151, #f1ebfc);
   overflow: hidden;
   white-space: nowrap;
 }
 
 #scheduleTable td.day-total-short {
-  background: #fee2e2;
-  color: #991b1b;
+  background: light-dark(#fee2e2, #572929);
+  color: light-dark(#991b1b, #f79c9c);
 }
 
 .day-short {
@@ -699,13 +699,13 @@ h1 {
 
 /* Regular leave: faint, so working people stand out */
 .bar-leave {
-  background: #f3faf5;
-  border: 1px solid #d5eadb;
+  background: light-dark(#f3faf5, #2a1f43);
+  border: 1px solid light-dark(#d5eadb, #3f8352);
   justify-content: center;
 }
 
 .bar-leave .bar-lbl {
-  color: #6f8a78;
+  color: light-dark(#6f8a78, #9cf7ba);
   font-weight: 500;
 }
 
@@ -747,7 +747,7 @@ h1 {
 
 /* ─── Day popup, same axis as the week grid ────────────────────── */
 .timeline-corner {
-  background: #667eea;
+  background: light-dark(#667eea, #354382);
   padding: 8px 10px;
   font-weight: 600;
   color: #fff;
@@ -770,7 +770,7 @@ h1 {
   right: 3px;
   top: 6px;
   padding-left: 3px;
-  background: #667eea;
+  background: light-dark(#667eea, #354382);
   color: #fff;
   font-size: 0.75em;
   font-weight: 600;
@@ -787,7 +787,7 @@ h1 {
   flex-wrap: wrap;
   gap: 16px;
   padding: 6px 8px;
-  background: #f5f5f5;
+  background: light-dark(#f5f5f5, #2a1f43);
   font-size: 0.85em;
 }
 
@@ -812,7 +812,7 @@ h1 {
 }
 
 .timeline-name-off {
-  color: #6b7280;
+  color: light-dark(#6b7280, #bfb2d8);
   font-weight: 400;
 }
 
@@ -820,8 +820,8 @@ h1 {
   grid-column: 1 / -1;
   padding: 30px;
   text-align: center;
-  color: #6b7280;
-  background: #f8f9fa;
+  color: light-dark(#6b7280, #bfb2d8);
+  background: light-dark(#f8f9fa, #2a1f43);
 }
 
 .timeline-segments {
@@ -837,8 +837,8 @@ h1 {
   top: 0;
   bottom: 0;
   width: 5px;
-  background: #dc2626;
-  box-shadow: 0 0 0 1px #fff;
+  background: light-dark(#dc2626, #823535);
+  box-shadow: 0 0 0 1px light-dark(#fff, #241a3a);
   z-index: 1;
   pointer-events: none;
 }
@@ -858,7 +858,7 @@ h1 {
   transform: translateY(-50%);
   font-size: 0.75em;
   font-weight: 600;
-  color: #374151;
+  color: light-dark(#374151, #f1ebfc);
   white-space: nowrap;
   pointer-events: none;
 }
@@ -883,7 +883,7 @@ h1 {
 }
 
 .timeline-off {
-  color: #6b7280;
+  color: light-dark(#6b7280, #bfb2d8);
 }
 
 .timeline-absence .bar-lbl {
@@ -903,8 +903,8 @@ h1 {
 }
 
 .timeline-spill {
-  background: #c8e6c9;
-  border: 1px dashed #388e3c;
+  background: light-dark(#c8e6c9, #29572a);
+  border: 1px dashed light-dark(#388e3c, #79ec7e);
 }
 
 /* ─── Planning modal ───────────────────────────────────────────── */
@@ -930,8 +930,8 @@ h1 {
 .plan-count {
   padding: 1px 7px;
   border-radius: 999px;
-  background: #e0e7ff;
-  color: #3730a3;
+  background: light-dark(#e0e7ff, #32254f);
+  color: light-dark(#3730a3, #a19cf7);
   font-size: 12px;
 }
 
@@ -952,17 +952,17 @@ h1 {
 
 .plan-schedule {
   padding: 10px 12px;
-  border: 2px solid #e5e7eb;
+  border: 2px solid light-dark(#e5e7eb, #453562);
   border-radius: 8px;
-  background: #fff;
-  color: #1f2937;
+  background: light-dark(#fff, #241a3a);
+  color: light-dark(#1f2937, #f1ebfc);
   text-align: left;
   font-weight: 400;
 }
 
 .plan-schedule.active {
-  border-color: #667eea;
-  background: #eef2ff;
+  border-color: light-dark(#667eea, #798eec);
+  background: light-dark(#eef2ff, #2a1f43);
 }
 
 .plan-schedule-text {
@@ -976,16 +976,16 @@ h1 {
 }
 
 .plan-dates {
-  color: #4338ca;
+  color: light-dark(#4338ca, #a39cf7);
   font-size: 13px;
   font-weight: 600;
 }
 
 .plan-add {
-  border: 2px dashed #a5b4fc;
+  border: 2px dashed light-dark(#a5b4fc, #453562);
   border-radius: 8px;
-  background: #fff;
-  color: #4338ca;
+  background: light-dark(#fff, #241a3a);
+  color: light-dark(#4338ca, #a39cf7);
   text-align: center;
   font-weight: 600;
 }
@@ -999,9 +999,9 @@ h1 {
 .plan-modal .plan-card {
   padding: 12px 14px;
   margin-bottom: 10px;
-  border: 1px solid #d1d5db;
+  border: 1px solid light-dark(#d1d5db, #453562);
   border-radius: 8px;
-  background: #fff;
+  background: light-dark(#fff, #241a3a);
 }
 
 .plan-days {
@@ -1017,7 +1017,7 @@ h1 {
 }
 
 .plan-dayname.plan-off {
-  color: #6b7280;
+  color: light-dark(#6b7280, #bfb2d8);
   font-weight: 400;
 }
 
@@ -1038,7 +1038,7 @@ h1 {
 .plan-modal input[type='number'],
 .plan-modal input[type='date'] {
   padding: 6px 8px;
-  border: 1px solid #9ca3af;
+  border: 1px solid light-dark(#9ca3af, #b79cff);
   border-radius: 6px;
   font-size: 14px;
   box-sizing: border-box;
@@ -1050,8 +1050,8 @@ h1 {
 }
 
 .plan-modal input.plan-invalid {
-  border-color: #dc2626;
-  background: #fef2f2;
+  border-color: light-dark(#dc2626, #ec7979);
+  background: light-dark(#fef2f2, #2a1f43);
 }
 
 .plan-info {
@@ -1071,25 +1071,25 @@ h1 {
 
 .plan-big {
   font-size: 17px;
-  color: #1f2937;
+  color: light-dark(#1f2937, #f1ebfc);
 }
 
 .plan-badge {
   padding: 2px 9px;
   border-radius: 999px;
-  background: #ede9fe;
-  color: #5b21b6;
+  background: light-dark(#ede9fe, #32254f);
+  color: light-dark(#5b21b6, #bf9cf7);
   font-size: 13px;
   font-weight: 700;
 }
 
 .plan-badge-people {
-  background: #dbeafe;
-  color: #1e40af;
+  background: light-dark(#dbeafe, #32254f);
+  color: light-dark(#1e40af, #bfb2d8);
 }
 
 .plan-warn {
-  color: #b91c1c;
+  color: light-dark(#b91c1c, #f79c9c);
   font-size: 13px;
   font-weight: 600;
 }
@@ -1108,7 +1108,7 @@ h1 {
   flex-direction: column;
   gap: 3px;
   font-size: 12px;
-  color: #4b5563;
+  color: light-dark(#4b5563, #bfb2d8);
 }
 
 .plan-fields .plan-grow {
@@ -1122,15 +1122,15 @@ h1 {
 
 .plan-chip {
   padding: 7px 8px;
-  border: 1px solid #9ca3af;
+  border: 1px solid light-dark(#9ca3af, #b79cff);
   border-radius: 6px;
-  background: #fff;
-  color: #4b5563;
+  background: light-dark(#fff, #241a3a);
+  color: light-dark(#4b5563, #bfb2d8);
 }
 
 .plan-chip.active {
-  border-color: #4f46e5;
-  background: #4f46e5;
+  border-color: light-dark(#4f46e5, #8079ec);
+  background: light-dark(#4f46e5, #3a3582);
   color: #fff;
 }
 
@@ -1138,7 +1138,7 @@ h1 {
   position: relative;
   height: 16px;
   font-size: 11px;
-  color: #4b5563;
+  color: light-dark(#4b5563, #bfb2d8);
 }
 
 .plan-scale span {
@@ -1156,12 +1156,12 @@ h1 {
   height: 26px;
   border-radius: 5px;
   overflow: hidden;
-  background: #f3f4f6 repeating-linear-gradient(to right, rgba(100, 116, 139, 0.2) 0 1px, transparent 1px var(--hour));
+  background: light-dark(#f3f4f6, #2a1f43) repeating-linear-gradient(to right, light-dark(rgba(100, 116, 139, 0.2), rgba(160, 150, 255, 0.2)) 0 1px, transparent 1px var(--hour));
 }
 
 .plan-bar-closed {
-  background: #e5e7eb;
-  color: #4b5563;
+  background: light-dark(#e5e7eb, #3d2e5e);
+  color: light-dark(#4b5563, #bfb2d8);
   font-size: 12px;
   line-height: 26px;
   text-align: center;
@@ -1182,7 +1182,7 @@ h1 {
 }
 
 .plan-seg-open {
-  background: #15803d;
+  background: light-dark(#15803d, #358252);
 }
 
 .plan-heat {
@@ -1196,10 +1196,10 @@ h1 {
 .plan-heat td {
   height: 24px;
   padding: 0;
-  border: 1px solid #e5e7eb;
+  border: 1px solid light-dark(#e5e7eb, #453562);
   text-align: center;
   font-weight: 700;
-  color: #1f2937;
+  color: light-dark(#1f2937, #f1ebfc);
 }
 
 .plan-heat thead th {
@@ -1207,7 +1207,7 @@ h1 {
   text-align: left;
   font-size: 11px;
   font-weight: 400;
-  color: #4b5563;
+  color: light-dark(#4b5563, #bfb2d8);
 }
 
 .plan-heat th:first-child {
@@ -1215,7 +1215,7 @@ h1 {
 }
 
 .plan-heat .plan-heat-closed {
-  background: #d1d5db;
+  background: light-dark(#d1d5db, #3d2e5e);
 }
 
 /* Editable staffing grid */
@@ -1226,7 +1226,7 @@ h1 {
 }
 
 #demGrid:focus-visible {
-  outline: 2px solid #2b659b;
+  outline: 2px solid light-dark(var(--brand), #b79cff);
   outline-offset: 2px;
 }
 
@@ -1238,7 +1238,7 @@ h1 {
 }
 
 #demGrid td:not(.plan-heat-closed, .plan-heat-sel):hover {
-  box-shadow: inset 0 0 0 1px #2b659b;
+  box-shadow: inset 0 0 0 1px light-dark(var(--brand), #b79cff);
 }
 
 /* Dragging on the cells selects, on the names it scrolls */
@@ -1248,11 +1248,11 @@ h1 {
 
 #demGrid td i {
   font-weight: 400;
-  color: #6b7280;
+  color: light-dark(#6b7280, #bfb2d8);
 }
 
 #demGrid .plan-heat-sel {
-  box-shadow: inset 0 0 0 2px #1f3a5f;
+  box-shadow: inset 0 0 0 2px light-dark(var(--navy), #604d85);
 }
 
 .dem-bar {
@@ -1287,7 +1287,7 @@ h1 {
   padding: 28px 16px;
   text-align: center;
   font-size: 14px;
-  color: #4b5563;
+  color: light-dark(#4b5563, #bfb2d8);
 }
 
 @media (max-width: 700px) {
@@ -1305,7 +1305,7 @@ h1 {
 
 /* ─── Special Sundays ──────────────────────────────────────────── */
 .plan-seg-sunday {
-  background: #c2410c;
+  background: light-dark(#c2410c, #824c35);
 }
 
 .plan-past {
@@ -1315,8 +1315,8 @@ h1 {
 .plan-note {
   padding: 10px 12px;
   margin-bottom: 10px;
-  border-left: 4px solid #c2410c;
-  background: #fff7ed;
+  border-left: 4px solid light-dark(#c2410c, #ec9b79);
+  background: light-dark(#fff7ed, #574229);
   font-size: 14px;
 }
 
@@ -1329,31 +1329,31 @@ h1 {
 }
 
 .sunday-todo {
-  background: #fef3c7;
-  color: #92400e;
+  background: light-dark(#fef3c7, #574e29);
+  color: light-dark(#92400e, #f7be9c);
 }
 
 .sunday-ok {
-  background: #dcfce7;
-  color: #166534;
+  background: light-dark(#dcfce7, #295739);
+  color: light-dark(#166534, #9cf7bf);
 }
 
 .sunday-bad {
-  background: #dc2626;
+  background: light-dark(#dc2626, #823535);
   color: #fff;
 }
 
 .sunday-note {
   font-size: 10px;
   font-weight: 700;
-  color: #9a3412;
+  color: light-dark(#9a3412, #f7b39c);
   text-align: center;
   white-space: nowrap;
 }
 
 .bar-empty .bar-holiday-lbl,
 .timeline-off.bar-holiday-lbl {
-  color: #7e22ce;
+  color: light-dark(#7e22ce, #cd9cf7);
   font-weight: 600;
 }
 
@@ -1385,13 +1385,13 @@ h1 {
    purpose: holiday, closed, selected and hover colours win. */
 #scheduleTable th:not(:last-child),
 #scheduleTable td:not(:last-child) {
-  border-right: 1px solid #64748b;
+  border-right: 1px solid light-dark(#64748b, #79a8ec);
 }
 td.day-cell:where(:nth-child(odd)) {
-  background-color: #f6f9fd;
+  background-color: light-dark(#f6f9fd, #2a1f43);
 }
 #scheduleTable td.day-total:nth-child(odd):not(.day-total-short):not(:first-child) {
-  background: #f6f9fd;
+  background: light-dark(#f6f9fd, #2a1f43);
 }
 
 /* ─── Week grid: what the day popup can do ─────────────────────── */
@@ -1442,7 +1442,7 @@ td.day-cell:where(:nth-child(odd)) {
   display: none;
 }
 #scheduleTable td.day-cell:focus-visible {
-  outline: 2px solid #667eea;
+  outline: 2px solid light-dark(#667eea, #798eec);
   outline-offset: -2px;
 }
 .day-staff {
@@ -1453,13 +1453,13 @@ td.day-cell:where(:nth-child(odd)) {
   padding: 0;
   font-size: 9px;
   line-height: 14px;
-  border-right: 1px solid #e0e5ec;
+  border-right: 1px solid light-dark(#e0e5ec, #453562);
   overflow: hidden;
 }
 #scheduleTable caption.timeline-legend {
   caption-side: bottom;
   padding: 4px 8px;
-  background: #fff;
+  background: light-dark(#fff, #241a3a);
   display: table-caption;
   text-align: left;
 }
@@ -1475,12 +1475,12 @@ td.day-cell:where(:nth-child(odd)) {
   opacity: 0.45;
 }
 #scheduleTable tr.row-drop-before > td {
-  box-shadow: inset 0 4px #f59e0b;
+  box-shadow: inset 0 4px light-dark(#f59e0b, #ecc179);
 }
 #scheduleTable tr.row-drop-after > td {
-  box-shadow: inset 0 -4px #f59e0b;
+  box-shadow: inset 0 -4px light-dark(#f59e0b, #ecc179);
 }
 #scheduleTable td.emp-name-cell:focus-visible {
-  outline: 2px solid #667eea;
+  outline: 2px solid light-dark(#667eea, #798eec);
   outline-offset: -2px;
 }

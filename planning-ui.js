@@ -282,7 +282,7 @@ function planHeatHtml() {
         `<tr><th data-d="${d}" title="${DAYS[d]}">${DAY_ABBREV[d]}</th>${cells
           .map((n, c) => {
             const cls = [n === null ? 'plan-heat-closed' : '', _demInSel(d, c) ? 'plan-heat-sel' : ''].filter(Boolean).join(' ')
-            const bg = n ? ` style="background:rgba(47,110,168,${(0.15 + (0.45 * n) / max).toFixed(2)})"` : ''
+            const bg = n ? ` style="background:light-dark(rgba(47,110,168,${(0.15 + (0.45 * n) / max).toFixed(2)}), rgba(143,168,255,${(0.15 + (0.45 * n) / max).toFixed(2)}))"` : ''
             const base = !n && under?.[d][c] ? `<i>${under[d][c]}</i>` : ''
             return `<td data-d="${d}" data-c="${c}" class="${cls}"${bg}>${n || base}</td>`
           })

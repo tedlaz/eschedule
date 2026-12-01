@@ -5,15 +5,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>eSchedule</title>
-  <link rel="stylesheet" href="style.css?v=499dfb9a42">
+  <script>
+    // Before the first paint
+    const THEMES = ['dark', 'pastel', 'light']
+    let savedTheme = null
+    try { savedTheme = localStorage.getItem('eschedule_theme') } catch { }
+    document.documentElement.dataset.theme = THEMES.includes(savedTheme) ? savedTheme : 'dark'
+
+    function toggleTheme() {
+      const root = document.documentElement
+      root.dataset.theme = THEMES[(THEMES.indexOf(root.dataset.theme) + 1) % THEMES.length]
+      try { localStorage.setItem('eschedule_theme', root.dataset.theme) } catch { }
+    }
+  </script>
+  <link rel="stylesheet" href="style.css?v=b69dd0d52a">
   <style>
     /* ─── Toolbar ──────────────────────────────────────────────────── */
     .toolbar {
-      background: rgba(255, 255, 255, 0.95);
+      background: light-dark(rgba(255, 255, 255, 0.95), #241a3a);
       border-radius: 12px;
       padding: 10px 14px;
       margin-bottom: 16px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 4px 15px light-dark(rgba(0, 0, 0, 0.12), rgba(8, 4, 18, 0.12));
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
@@ -32,7 +45,7 @@
       text-align: center;
       font-weight: 700;
       font-size: 0.95em;
-      color: #374151;
+      color: light-dark(#374151, #f1ebfc);
     }
 
     .toolbar-right {
@@ -43,10 +56,10 @@
 
     /* ─── Grid wrapper ─────────────────────────────────────────────── */
     .grid-wrapper {
-      background: white;
+      background: light-dark(white, #241a3a);
       border-radius: 12px;
       overflow: auto;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      box-shadow: 0 4px 15px light-dark(rgba(0, 0, 0, 0.1), rgba(8, 4, 18, 0.1));
     }
 
     #scheduleTable {
@@ -57,12 +70,12 @@
 
     #scheduleTable th,
     #scheduleTable td {
-      border: 1px solid #e5e7eb;
+      border: 1px solid light-dark(#e5e7eb, #453562);
       padding: 0;
     }
 
     #scheduleTable th {
-      background: linear-gradient(135deg, #667eea, #764ba2);
+      background: linear-gradient(135deg, light-dark(#667eea, #354382), light-dark(#764ba2, #5b3582));
       color: #fff;
       text-align: center;
       padding: 6px 4px;
@@ -71,11 +84,11 @@
     }
 
     #scheduleTable th.sunday-header {
-      background: linear-gradient(135deg, #ff9800, #e65c00);
+      background: linear-gradient(135deg, light-dark(#ff9800, #826335), light-dark(#e65c00, #825435));
     }
 
     #scheduleTable th.holiday-header {
-      background: linear-gradient(135deg, #c084fc, #a855f7);
+      background: linear-gradient(135deg, light-dark(#c084fc, #5c3582), light-dark(#a855f7, #5d3582));
     }
 
     .day-abbrev {
@@ -102,7 +115,7 @@
     .emp-name-cell {
       padding: 6px 8px;
       vertical-align: middle;
-      background: #f8fafc;
+      background: light-dark(#f8fafc, #2a1f43);
     }
 
     .emp-name-row {
@@ -123,7 +136,7 @@
 
     .del-emp {
       cursor: pointer;
-      color: #ef4444;
+      color: light-dark(#ef4444, #f79c9c);
       font-size: 15px;
       font-weight: 700;
       flex-shrink: 0;
@@ -131,12 +144,12 @@
     }
 
     .del-emp:hover {
-      color: #b91c1c;
+      color: light-dark(#b91c1c, #f79c9c);
     }
 
     .week-stats {
       font-size: 11px;
-      color: #6b7280;
+      color: light-dark(#6b7280, #bfb2d8);
       margin-top: 3px;
       display: flex;
       align-items: center;
@@ -153,25 +166,25 @@
     }
 
     .day-cell:hover {
-      background: #f0f4ff;
+      background: light-dark(#f0f4ff, #2a1f43);
     }
 
     .day-cell.holiday-day {
-      background: #fff7ed;
+      background: light-dark(#fff7ed, #574229);
     }
 
     .day-cell.holiday-day:hover {
-      background: #fef3c7;
+      background: light-dark(#fef3c7, #574e29);
     }
 
     .day-cell.cell-selected {
-      background: #ede9fe !important;
-      outline: 2px solid #667eea;
+      background: light-dark(#ede9fe, #32254f) !important;
+      outline: 2px solid light-dark(#667eea, #798eec);
       outline-offset: -2px;
     }
 
     .day-cell.cell-selected:hover {
-      background: #ddd6fe !important;
+      background: light-dark(#ddd6fe, #3d2e5e) !important;
     }
 
     /* ─── Selection action bar ────────────────────────────────────── */
@@ -179,8 +192,8 @@
       display: none;
       align-items: center;
       gap: 8px;
-      background: #ede9fe;
-      border: 1px solid #c4b5fd;
+      background: light-dark(#ede9fe, #32254f);
+      border: 1px solid light-dark(#c4b5fd, #453562);
       border-radius: 8px;
       padding: 6px 12px;
       margin-bottom: 10px;
@@ -189,20 +202,20 @@
 
     .selection-count {
       font-weight: 600;
-      color: #5b21b6;
+      color: light-dark(#5b21b6, #bf9cf7);
       flex: 1;
     }
 
     /* High-specificity rule so the row separator beats the table's border:1px rule */
     #scheduleTable td.day-cell,
     #scheduleTable td.emp-name-cell {
-      border-top: 4px solid #64748b;
+      border-top: 4px solid light-dark(#64748b, #79a8ec);
     }
 
     .empty-grid {
       text-align: center;
       padding: 40px 20px;
-      color: #9ca3af;
+      color: light-dark(#9ca3af, #bfb2d8);
       font-size: 14px;
     }
 
@@ -232,20 +245,20 @@
     }
 
     .bar-me {
-      background: #eff6ff;
-      border: 2px solid #60a5fa;
+      background: light-dark(#eff6ff, #2a1f43);
+      border: 2px solid light-dark(#60a5fa, #b79cff);
       justify-content: center;
     }
 
     .bar-paid {
-      background: #f0fdf4;
-      border: 2px solid #22c55e;
+      background: light-dark(#f0fdf4, #295737);
+      border: 2px solid light-dark(#22c55e, #79eca3);
       justify-content: center;
     }
 
     .bar-unpaid {
-      background: #fff7ed;
-      border: 2px solid #f97316;
+      background: light-dark(#fff7ed, #574229);
+      border: 2px solid light-dark(#f97316, #eca879);
       justify-content: center;
     }
 
@@ -256,13 +269,13 @@
     .bar-lbl {
       font-size: 9px;
       font-weight: 700;
-      color: #374151;
+      color: light-dark(#374151, #f1ebfc);
     }
 
     .bar-gap-lbl {
       font-size: 11px;
       font-weight: 600;
-      color: #dc2626;
+      color: light-dark(#dc2626, #f79c9c);
     }
 
     /* ─── Segments ─────────────────────────────────────────────────── */
@@ -276,21 +289,21 @@
     }
 
     .seg-work {
-      background: #ede9fe;
+      background: light-dark(#ede9fe, #32254f);
       border-radius: 4px;
-      box-shadow: inset 0 0 0 2px #7c3aed;
+      box-shadow: inset 0 0 0 2px light-dark(#7c3aed, #a379ec);
     }
 
     .seg-tel {
-      background: #dbeafe;
+      background: light-dark(#dbeafe, #32254f);
       border-radius: 4px;
-      box-shadow: inset 0 0 0 2px #2563eb;
+      box-shadow: inset 0 0 0 2px light-dark(#2563eb, #b79cff);
     }
 
     .seg-holiday {
-      background: #fff7ed;
+      background: light-dark(#fff7ed, #574229);
       border-radius: 4px;
-      box-shadow: inset 0 0 0 2px #ea580c;
+      box-shadow: inset 0 0 0 2px light-dark(#ea580c, #eca079);
     }
 
     .seg-gap {
@@ -300,7 +313,7 @@
     .seg-lbl {
       font-size: 11px;
       font-weight: 700;
-      color: #374151;
+      color: light-dark(#374151, #f1ebfc);
       white-space: nowrap;
       text-shadow: none;
     }
@@ -339,7 +352,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
+      background: light-dark(rgba(0, 0, 0, 0.5), rgba(8, 4, 18, 0.5));
       z-index: 1000;
       align-items: center;
       justify-content: center;
@@ -350,19 +363,19 @@
     }
 
     .modal-content {
-      background: white;
+      background: light-dark(white, #241a3a);
       border-radius: 12px;
       padding: 24px;
       width: 90%;
       max-width: 540px;
       max-height: 90vh;
       overflow-y: auto;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 20px 60px light-dark(rgba(0, 0, 0, 0.3), rgba(8, 4, 18, 0.3));
     }
 
     .modal-content h2 {
       margin-bottom: 16px;
-      color: #1f2937;
+      color: light-dark(#1f2937, #f1ebfc);
       font-size: 1.1em;
     }
 
@@ -382,7 +395,7 @@
       display: block;
       font-size: 12px;
       font-weight: 600;
-      color: #6b7280;
+      color: light-dark(#6b7280, #bfb2d8);
       margin-bottom: 4px;
     }
 
@@ -391,7 +404,7 @@
     .form-group textarea {
       width: 100%;
       padding: 8px 10px;
-      border: 1px solid #d1d5db;
+      border: 1px solid light-dark(#d1d5db, #453562);
       border-radius: 6px;
       font-size: 13px;
       outline: none;
@@ -399,7 +412,7 @@
 
     .form-group input:focus,
     .form-group select:focus {
-      border-color: #667eea;
+      border-color: light-dark(#667eea, #798eec);
     }
 
     .form-row {
@@ -413,7 +426,7 @@
 
     .hint {
       font-size: 11px;
-      color: #6b7280;
+      color: light-dark(#6b7280, #bfb2d8);
       margin-top: 3px;
     }
 
@@ -442,30 +455,30 @@
     }
 
     .btn-primary {
-      background: #667eea;
+      background: light-dark(#667eea, #354382);
       color: white;
     }
 
     .btn-primary:hover {
-      background: #5a6fd6;
+      background: light-dark(#5a6fd6, #354282);
     }
 
     .btn-secondary {
-      background: #e5e7eb;
-      color: #374151;
+      background: light-dark(#e5e7eb, #3d2e5e);
+      color: light-dark(#374151, #f1ebfc);
     }
 
     .btn-secondary:hover {
-      background: #d1d5db;
+      background: light-dark(#d1d5db, #3d2e5e);
     }
 
     .btn-danger {
-      background: #fee2e2;
-      color: #b91c1c;
+      background: light-dark(#fee2e2, #572929);
+      color: light-dark(#b91c1c, #f79c9c);
     }
 
     .btn-danger:hover {
-      background: #fecaca;
+      background: light-dark(#fecaca, #572929);
     }
 
     .btn-sm {
@@ -480,7 +493,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 0;
-      border-bottom: 1px solid #f3f4f6;
+      border-bottom: 1px solid light-dark(#f3f4f6, #453562);
       gap: 8px;
     }
 
@@ -493,7 +506,7 @@
       display: flex;
       gap: 4px;
       margin-bottom: 16px;
-      border-bottom: 2px solid #e5e7eb;
+      border-bottom: 2px solid light-dark(#e5e7eb, #453562);
     }
 
     .sched-tab-btn {
@@ -503,16 +516,16 @@
       cursor: pointer;
       font-size: 13px;
       font-weight: 600;
-      color: #6b7280;
+      color: light-dark(#6b7280, #bfb2d8);
       border-radius: 6px 6px 0 0;
       border-bottom: 2px solid transparent;
       margin-bottom: -2px;
     }
 
     .sched-tab-btn.active {
-      color: #667eea;
-      border-bottom-color: #667eea;
-      background: #f5f3ff;
+      color: light-dark(#667eea, #9cacf7);
+      border-bottom-color: light-dark(#667eea, #798eec);
+      background: light-dark(#f5f3ff, #2a1f43);
     }
 
     .sched-tab-panel {
@@ -524,8 +537,8 @@
     }
 
   </style>
-  <link rel="stylesheet" href="theme.css?v=499dfb9a42">
-  <script src="xlsx.full.min.js?v=499dfb9a42"></script>
+  <link rel="stylesheet" href="theme.css?v=b69dd0d52a">
+  <script src="xlsx.full.min.js?v=b69dd0d52a"></script>
 </head>
 
 <body>
@@ -558,6 +571,7 @@
 
       <!-- Right actions -->
       <div class="toolbar-right">
+        <button class="btn-secondary" id="themeBtn" onclick="toggleTheme()" title="Αλλαγή θέματος: σκούρο / παστέλ / κλασικό" aria-label="Αλλαγή θέματος: σκούρο / παστέλ / κλασικό">◐</button>
         <button class="btn-secondary" onclick="copyPreviousWeekToCurrentWeek()" title="Αντιγραφή της προηγούμενης εβδομάδας (χωρίς άδειες)">⎘ Προηγ.→Τρέχ.</button>
         <button class="btn-secondary" id="clearWeekBtn" onclick="clearShownWeek()" title="Διαγραφή του προγράμματος των ημερών που φαίνονται (εκτός από άδειες και κλειδωμένα)">Καθαρισμός εβδομάδας</button>
         <button class="btn-danger btn-sm" onclick="resetAllData()" title="Επαναφορά όλων των δεδομένων">🗑</button>
@@ -734,17 +748,17 @@
 
       <!-- Load tab -->
       <div class="sched-tab-panel active" id="schedPanel-load">
-        <p style="font-size:13px;color:#6b7280;margin-bottom:12px">
+        <p style="font-size:13px;color:light-dark(#6b7280, #bfb2d8);margin-bottom:12px">
           Υποστηριζόμενες μορφές: <strong>JSON</strong> (εξαγωγή eSchedule) ή <strong>XLSX</strong> (μορφή Εργάνη).<br>
           Για JSON επιλέγετε συγχώνευση ή αντικατάσταση. Το XLSX συγχωνεύεται.
         </p>
-        <div id="schedLoadStatus" style="font-size:12px;color:#6b7280;margin-bottom:10px;min-height:18px"></div>
+        <div id="schedLoadStatus" style="font-size:12px;color:light-dark(#6b7280, #bfb2d8);margin-bottom:10px;min-height:18px"></div>
         <button class="btn-primary" onclick="importSchedule()">📂 Επιλογή αρχείου…</button>
       </div>
 
       <!-- Save tab -->
       <div class="sched-tab-panel" id="schedPanel-save">
-        <p style="font-size:13px;color:#6b7280;margin-bottom:16px">
+        <p style="font-size:13px;color:light-dark(#6b7280, #bfb2d8);margin-bottom:16px">
           Αποθήκευση ολόκληρου του προγράμματος (εργαζόμενοι, βάρδιες, ρυθμίσεις) σε αρχείο JSON.<br>
           Το αρχείο μπορεί να επαναφορτωθεί από την καρτέλα <em>Φόρτωση</em>.
         </p>
@@ -755,27 +769,27 @@
       <div class="sched-tab-panel" id="schedPanel-check">
         <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap">
           <div>
-            <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Μήνας</label>
+            <label style="font-size:12px;color:light-dark(#6b7280, #bfb2d8);display:block;margin-bottom:4px">Μήνας</label>
             <input type="month" id="schedCheckMonth"
-              style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px">
+              style="padding:6px 8px;border:1px solid light-dark(#d1d5db, #453562);border-radius:6px;font-size:13px">
           </div>
           <button class="btn-primary" onclick="runScheduleCheck()">▶ Εκτέλεση</button>
         </div>
         <div id="schedCheckResults" style="max-height:340px;overflow-y:auto">
-          <p style="color:#9ca3af;font-size:13px">Επιλέξτε μήνα και πατήστε «Εκτέλεση».</p>
+          <p style="color:light-dark(#9ca3af, #bfb2d8);font-size:13px">Επιλέξτε μήνα και πατήστε «Εκτέλεση».</p>
         </div>
       </div>
 
       <!-- Print tab -->
       <div class="sched-tab-panel" id="schedPanel-print">
-        <p style="font-size:13px;color:#6b7280;margin-bottom:14px">
+        <p style="font-size:13px;color:light-dark(#6b7280, #bfb2d8);margin-bottom:14px">
           Εκτύπωση εβδομαδιαίου προγράμματος σε PDF ή εκτυπωτή (οριζόντια διάταξη Α4).
         </p>
         <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:16px;flex-wrap:wrap">
           <div>
-            <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Ημέρα εβδομάδας</label>
+            <label style="font-size:12px;color:light-dark(#6b7280, #bfb2d8);display:block;margin-bottom:4px">Ημέρα εβδομάδας</label>
             <input type="date" id="schedPrintDate"
-              style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px">
+              style="padding:6px 8px;border:1px solid light-dark(#d1d5db, #453562);border-radius:6px;font-size:13px">
           </div>
           <button class="btn-primary" onclick="printWeeklySchedule()">🖨 Εκτύπωση</button>
         </div>
@@ -785,14 +799,14 @@
       <div class="sched-tab-panel" id="schedPanel-summary">
         <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap">
           <div>
-            <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Μήνας</label>
+            <label style="font-size:12px;color:light-dark(#6b7280, #bfb2d8);display:block;margin-bottom:4px">Μήνας</label>
             <input type="month" id="summaryMonth"
-              style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px">
+              style="padding:6px 8px;border:1px solid light-dark(#d1d5db, #453562);border-radius:6px;font-size:13px">
           </div>
           <button class="btn-primary" onclick="renderSummary()">Εμφάνιση</button>
         </div>
         <div id="summaryResults" style="max-height:60vh;overflow:auto">
-          <p style="color:#9ca3af;font-size:13px">Επιλέξτε μήνα και πατήστε «Εμφάνιση».</p>
+          <p style="color:light-dark(#9ca3af, #bfb2d8);font-size:13px">Επιλέξτε μήνα και πατήστε «Εμφάνιση».</p>
         </div>
       </div>
 
@@ -884,28 +898,28 @@
   <!-- ═══════════════════════════════════════════════════════════════
      SCRIPTS  (order matters — dependencies first)
      ═══════════════════════════════════════════════════════════════ -->
-  <script src="config.js?v=499dfb9a42"></script>
-  <script src="adeies.js?v=499dfb9a42"></script>
-  <script src="argies.js?v=499dfb9a42"></script>
-  <script src="app-state.js?v=499dfb9a42"></script>
-  <script src="date-utils.js?v=499dfb9a42"></script>
-  <script src="data-storage.js?v=499dfb9a42"></script>
-  <script src="payroll.js?v=499dfb9a42"></script>
-  <script src="hours-calc.js?v=499dfb9a42"></script>
-  <script src="shift-helpers.js?v=499dfb9a42"></script>
-  <script src="employees.js?v=499dfb9a42"></script>
-  <script src="shifts.js?v=499dfb9a42"></script>
-  <script src="planning.js?v=499dfb9a42"></script> <!-- business hours, staffing demand, weekly generator -->
+  <script src="config.js?v=b69dd0d52a"></script>
+  <script src="adeies.js?v=b69dd0d52a"></script>
+  <script src="argies.js?v=b69dd0d52a"></script>
+  <script src="app-state.js?v=b69dd0d52a"></script>
+  <script src="date-utils.js?v=b69dd0d52a"></script>
+  <script src="data-storage.js?v=b69dd0d52a"></script>
+  <script src="payroll.js?v=b69dd0d52a"></script>
+  <script src="hours-calc.js?v=b69dd0d52a"></script>
+  <script src="shift-helpers.js?v=b69dd0d52a"></script>
+  <script src="employees.js?v=b69dd0d52a"></script>
+  <script src="shifts.js?v=b69dd0d52a"></script>
+  <script src="planning.js?v=b69dd0d52a"></script> <!-- business hours, staffing demand, weekly generator -->
 
-  <script src="schedule.js?v=499dfb9a42"></script> <!-- provides ensureRestShiftsForWeek, copyPreviousWeekToCurrentWeek -->
-  <script src="timeline.js?v=499dfb9a42"></script> <!-- day-level timeline modal + drag handlers -->
-  <script src="import-data.js?v=499dfb9a42"></script> <!-- importSchedule / importXlsxScheduleFile / mergeImportedState -->
-  <script src="print-schedule.js?v=499dfb9a42"></script>
-  <script src="grid.js?v=499dfb9a42"></script> <!-- overrides renderAll() and renderTimeline() -->
-  <script src="selection.js?v=499dfb9a42"></script> <!-- multi-cell Ctrl+click selection -->
-  <script src="planning-ui.js?v=499dfb9a42"></script> <!-- planning settings + generator preview -->
-  <script src="date-input.js?v=499dfb9a42"></script> <!-- date fields as DD/MM/YYYY -->
-  <script src="fx.js?v=499dfb9a42"></script> <!-- motion only, wraps the render functions -->
+  <script src="schedule.js?v=b69dd0d52a"></script> <!-- provides ensureRestShiftsForWeek, copyPreviousWeekToCurrentWeek -->
+  <script src="timeline.js?v=b69dd0d52a"></script> <!-- day-level timeline modal + drag handlers -->
+  <script src="import-data.js?v=b69dd0d52a"></script> <!-- importSchedule / importXlsxScheduleFile / mergeImportedState -->
+  <script src="print-schedule.js?v=b69dd0d52a"></script>
+  <script src="grid.js?v=b69dd0d52a"></script> <!-- overrides renderAll() and renderTimeline() -->
+  <script src="selection.js?v=b69dd0d52a"></script> <!-- multi-cell Ctrl+click selection -->
+  <script src="planning-ui.js?v=b69dd0d52a"></script> <!-- planning settings + generator preview -->
+  <script src="date-input.js?v=b69dd0d52a"></script> <!-- date fields as DD/MM/YYYY -->
+  <script src="fx.js?v=b69dd0d52a"></script> <!-- motion only, wraps the render functions -->
 
   <script>
     // ─── App Initialisation ────────────────────────────────────────────────

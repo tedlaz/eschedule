@@ -48,7 +48,7 @@ App initialisation is an inline `<script>` block at the end of `index.html` (no 
 | `selection.js` | Multi-cell selection (`selectedCells`, `isMultiSelectMode`) |
 | `planning.js` | Business hours, availability, staffing demand, weekly generator (no DOM) |
 | `planning-ui.js` | Planning modal, employee planning fields, generator preview |
-| `theme.css` | Look and motion, loaded last. Flat blue-grey palette in `:root` |
+| `theme.css` | Look and motion, loaded last. Three themes (`data-theme`: dark, pastel, light; `toggleTheme` in `index.html`, key `eschedule_theme`). Colours are `light-dark(light, dark)`; pastel is light with other `:root` variables. The last blocks hold the rules of each theme |
 | `date-input.js` | Shows every `type="date"`/`"month"` field as DD/MM/YYYY; `.value` of the field stays ISO |
 | `fx.js` | Animations and the "now" line; wraps the render functions, changes no data |
 | `test-planning.js` | `node test-planning.js` — run after touching planning or storage |
