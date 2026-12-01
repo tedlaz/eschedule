@@ -875,11 +875,10 @@ function undoGenerated() {
 
 let _leavesMonth = null // first day of the month shown
 
-function openLeavesModal() {
+function openLeaves() {
   const d = viewStart || new Date()
   _leavesMonth = new Date(d.getFullYear(), d.getMonth(), 1)
   renderLeaves()
-  document.getElementById('leavesModal').classList.add('active')
 }
 
 function changeLeavesMonth(delta) {

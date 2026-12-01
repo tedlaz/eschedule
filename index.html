@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>eSchedule</title>
-  <link rel="stylesheet" href="style.css?v=6a6080acf6">
+  <link rel="stylesheet" href="style.css?v=11c921f43a">
   <style>
     /* ─── Toolbar ──────────────────────────────────────────────────── */
     .toolbar {
@@ -524,8 +524,8 @@
     }
 
   </style>
-  <link rel="stylesheet" href="theme.css?v=6a6080acf6">
-  <script src="xlsx.full.min.js?v=6a6080acf6"></script>
+  <link rel="stylesheet" href="theme.css?v=11c921f43a">
+  <script src="xlsx.full.min.js?v=11c921f43a"></script>
 </head>
 
 <body>
@@ -540,8 +540,6 @@
     <div class="toolbar">
       <!-- Left actions -->
       <button class="btn-secondary" onclick="openScheduleModal()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Πρόγραμμα</button>
-      <button class="btn-secondary" onclick="openSummaryModal()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg>Σύνοψη</button>
-      <button class="btn-secondary" onclick="openLeavesModal()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8.500 15.500l2.500 2 4.500-4.500"/></svg>Άδειες</button>
       <button class="btn-secondary" onclick="openPlanningModal()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Προγραμματισμός</button>
       <button class="btn-secondary btn-magic" onclick="openGeneratorModal()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v5M16.5 18.5h5"/></svg>Αυτόματο</button>
 
@@ -555,11 +553,13 @@
         <span id="viewRangeDisplay"></span>
         <button class="btn-secondary" onclick="changeView(1)" title="Μία μέρα μπροστά" aria-label="Μία μέρα μπροστά"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <button class="btn-secondary" onclick="changeView(7)" title="Εβδομάδα μπροστά" aria-label="Εβδομάδα μπροστά"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
+        <button class="btn-secondary" id="printBtn" onclick="printSchedule(viewStart)" title="Εκτύπωση της εβδομάδας που φαίνεται" aria-label="Εκτύπωση της εβδομάδας που φαίνεται"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg></button>
       </div>
 
       <!-- Right actions -->
       <div class="toolbar-right">
         <button class="btn-secondary" onclick="copyPreviousWeekToCurrentWeek()" title="Αντιγραφή της προηγούμενης εβδομάδας (χωρίς άδειες)">⎘ Προηγ.→Τρέχ.</button>
+        <button class="btn-secondary" id="clearWeekBtn" onclick="clearShownWeek()" title="Διαγραφή του προγράμματος των ημερών που φαίνονται (εκτός από άδειες και κλειδωμένα)">Καθαρισμός εβδομάδας</button>
         <button class="btn-danger btn-sm" onclick="resetAllData()" title="Επαναφορά όλων των δεδομένων">🗑</button>
       </div>
     </div>
@@ -720,7 +720,7 @@
 
   <!-- 5a. Schedule modal (tabbed: Load / Save / Check / Print) -->
   <div class="modal" id="scheduleModal">
-    <div class="modal-content" style="max-width:620px">
+    <div class="modal-content sched-modal">
       <h2>📅 Πρόγραμμα</h2>
 
       <div class="sched-tabs">
@@ -728,6 +728,8 @@
         <button class="sched-tab-btn" id="schedTab-save" onclick="_schedTabSwitch('save')">💾 Αποθήκευση</button>
         <button class="sched-tab-btn" id="schedTab-check" onclick="_schedTabSwitch('check')">🔍 Έλεγχος</button>
         <button class="sched-tab-btn" id="schedTab-print" onclick="_schedTabSwitch('print')">🖨 Εκτύπωση</button>
+        <button class="sched-tab-btn" id="schedTab-summary" onclick="_schedTabSwitch('summary')">📊 Σύνοψη</button>
+        <button class="sched-tab-btn" id="schedTab-leaves" onclick="_schedTabSwitch('leaves')">🌴 Άδειες</button>
       </div>
 
       <!-- Load tab -->
@@ -777,6 +779,31 @@
           </div>
           <button class="btn-primary" onclick="printWeeklySchedule()">🖨 Εκτύπωση</button>
         </div>
+      </div>
+
+      <!-- Summary tab -->
+      <div class="sched-tab-panel" id="schedPanel-summary">
+        <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap">
+          <div>
+            <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Μήνας</label>
+            <input type="month" id="summaryMonth"
+              style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px">
+          </div>
+          <button class="btn-primary" onclick="renderSummary()">Εμφάνιση</button>
+        </div>
+        <div id="summaryResults" style="max-height:60vh;overflow:auto">
+          <p style="color:#9ca3af;font-size:13px">Επιλέξτε μήνα και πατήστε «Εμφάνιση».</p>
+        </div>
+      </div>
+
+      <!-- Leaves tab: all employees, one month -->
+      <div class="sched-tab-panel" id="schedPanel-leaves">
+        <div class="leaves-head">
+          <h3 id="leavesTitle"></h3>
+          <button class="btn-secondary" onclick="changeLeavesMonth(-1)" aria-label="Προηγούμενος μήνας"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button class="btn-secondary" onclick="changeLeavesMonth(1)" aria-label="Επόμενος μήνας"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div id="leavesBody"></div>
       </div>
 
       <div class="modal-buttons" style="margin-top:16px">
@@ -854,67 +881,31 @@
     </div>
   </div>
 
-  <!-- Leaves of a month -->
-  <div class="modal" id="leavesModal">
-    <div class="modal-content leaves-modal">
-      <div class="leaves-head">
-        <h2 id="leavesTitle"></h2>
-        <button class="btn-secondary" onclick="changeLeavesMonth(-1)" aria-label="Προηγούμενος μήνας"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <button class="btn-secondary" onclick="changeLeavesMonth(1)" aria-label="Επόμενος μήνας"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-      </div>
-      <div id="leavesBody"></div>
-      <div class="modal-buttons">
-        <button class="btn-secondary" onclick="closeModal('leavesModal')">Κλείσιμο</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 7. Summary Modal -->
-  <div class="modal" id="summaryModal">
-    <div class="modal-content" style="max-width:95vw;width:1200px">
-      <h2>Σύνοψη Ωρών</h2>
-      <div style="display:flex;gap:12px;align-items:flex-end;margin-bottom:14px;flex-wrap:wrap">
-        <div>
-          <label style="font-size:12px;color:#6b7280;display:block;margin-bottom:4px">Μήνας</label>
-          <input type="month" id="summaryMonth"
-            style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px">
-        </div>
-        <button class="btn-primary" onclick="renderSummary()">Εμφάνιση</button>
-      </div>
-      <div id="summaryResults" style="max-height:70vh;overflow:auto">
-        <p style="color:#9ca3af;font-size:13px">Επιλέξτε μήνα και πατήστε «Εμφάνιση».</p>
-      </div>
-      <div class="modal-buttons" style="margin-top:16px">
-        <button class="btn-secondary" onclick="closeModal('summaryModal')">Κλείσιμο</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ═══════════════════════════════════════════════════════════════
      SCRIPTS  (order matters — dependencies first)
      ═══════════════════════════════════════════════════════════════ -->
-  <script src="config.js?v=6a6080acf6"></script>
-  <script src="adeies.js?v=6a6080acf6"></script>
-  <script src="argies.js?v=6a6080acf6"></script>
-  <script src="app-state.js?v=6a6080acf6"></script>
-  <script src="date-utils.js?v=6a6080acf6"></script>
-  <script src="data-storage.js?v=6a6080acf6"></script>
-  <script src="payroll.js?v=6a6080acf6"></script>
-  <script src="hours-calc.js?v=6a6080acf6"></script>
-  <script src="shift-helpers.js?v=6a6080acf6"></script>
-  <script src="employees.js?v=6a6080acf6"></script>
-  <script src="shifts.js?v=6a6080acf6"></script>
-  <script src="planning.js?v=6a6080acf6"></script> <!-- business hours, staffing demand, weekly generator -->
+  <script src="config.js?v=11c921f43a"></script>
+  <script src="adeies.js?v=11c921f43a"></script>
+  <script src="argies.js?v=11c921f43a"></script>
+  <script src="app-state.js?v=11c921f43a"></script>
+  <script src="date-utils.js?v=11c921f43a"></script>
+  <script src="data-storage.js?v=11c921f43a"></script>
+  <script src="payroll.js?v=11c921f43a"></script>
+  <script src="hours-calc.js?v=11c921f43a"></script>
+  <script src="shift-helpers.js?v=11c921f43a"></script>
+  <script src="employees.js?v=11c921f43a"></script>
+  <script src="shifts.js?v=11c921f43a"></script>
+  <script src="planning.js?v=11c921f43a"></script> <!-- business hours, staffing demand, weekly generator -->
 
-  <script src="schedule.js?v=6a6080acf6"></script> <!-- provides ensureRestShiftsForWeek, copyPreviousWeekToCurrentWeek -->
-  <script src="timeline.js?v=6a6080acf6"></script> <!-- day-level timeline modal + drag handlers -->
-  <script src="import-data.js?v=6a6080acf6"></script> <!-- importSchedule / importXlsxScheduleFile / mergeImportedState -->
-  <script src="print-schedule.js?v=6a6080acf6"></script>
-  <script src="grid.js?v=6a6080acf6"></script> <!-- overrides renderAll() and renderTimeline() -->
-  <script src="selection.js?v=6a6080acf6"></script> <!-- multi-cell Ctrl+click selection -->
-  <script src="planning-ui.js?v=6a6080acf6"></script> <!-- planning settings + generator preview -->
-  <script src="date-input.js?v=6a6080acf6"></script> <!-- date fields as DD/MM/YYYY -->
-  <script src="fx.js?v=6a6080acf6"></script> <!-- motion only, wraps the render functions -->
+  <script src="schedule.js?v=11c921f43a"></script> <!-- provides ensureRestShiftsForWeek, copyPreviousWeekToCurrentWeek -->
+  <script src="timeline.js?v=11c921f43a"></script> <!-- day-level timeline modal + drag handlers -->
+  <script src="import-data.js?v=11c921f43a"></script> <!-- importSchedule / importXlsxScheduleFile / mergeImportedState -->
+  <script src="print-schedule.js?v=11c921f43a"></script>
+  <script src="grid.js?v=11c921f43a"></script> <!-- overrides renderAll() and renderTimeline() -->
+  <script src="selection.js?v=11c921f43a"></script> <!-- multi-cell Ctrl+click selection -->
+  <script src="planning-ui.js?v=11c921f43a"></script> <!-- planning settings + generator preview -->
+  <script src="date-input.js?v=11c921f43a"></script> <!-- date fields as DD/MM/YYYY -->
+  <script src="fx.js?v=11c921f43a"></script> <!-- motion only, wraps the render functions -->
 
   <script>
     // ─── App Initialisation ────────────────────────────────────────────────

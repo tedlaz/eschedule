@@ -127,11 +127,12 @@ Without `planning.hours` there is no business-hours check.
 
 Edit mode (toolbar toggle «Επεξεργασία», `_editMode` in `grid.js`, off on load, never stored). Off: no click, drag, right click or row move changes the grid or the day popup; every new grid gesture must check it. On: a click writes `defaultShift` into an empty cell, a double click edits a filled one (rest and leave included). All rules are checked.
 
+`clearShownWeek` (edit mode only) empties the 7 shown days; leave and locked cells stay, fixed rest is filled in again.
 Right click on a cell opens `#cellMenu` (native popover): `cellMenuItems` builds the options, `writeShift` checks the rules.
 
-## Summary Modal
+## Summary (tab of `scheduleModal`)
 Open Sundays (`specialSundays`) count only as premium: outside weekly hours, never weekly overtime (`_roundRobinWeek`).
-`openSummaryModal()` / `renderSummary()` in `grid.js`:
+`openSummary()` / `renderSummary()` in `grid.js`:
 - One table per month: employee → weeks → days, unfolded on click
 - Columns: contract, total, then each hour category by work day / holiday / Sunday and day / night
 - Calculation: `_roundRobinWeek()` and `_classifyDayHours()` in `grid.js`
@@ -141,13 +142,11 @@ All modals are defined inline in `index.html`. Currently active modals:
 1. `employeeListModal` — employee list
 2. `employeeModal` — add/edit employee (VAT, name, hours/week, days/week)
 3. `shiftModal` — edit one shift cell
-4. `scheduleModal` — load/save/check/print schedule (tabbed)
-5. `summaryModal` — hour summary per employee (week/month view)
-6. `timelineModal` — day timeline with drag handlers
-7. `leavesModal` — leaves of a month
-8. `planningModal` — hours, staffing zones, open Sundays
-9. `importModal` — merge or replace, after `parseStateFile` has accepted the file
-10. `generatorModal` — weekly generator preview (1–4 weeks)
+4. `scheduleModal` — tabs: load, save, check, print, hour summary (`summary`), leaves of a month (`leaves`)
+5. `timelineModal` — day timeline with drag handlers
+6. `planningModal` — hours, staffing zones, open Sundays
+7. `importModal` — merge or replace, after `parseStateFile` has accepted the file
+8. `generatorModal` — weekly generator preview (1–4 weeks)
 
 ## Running Locally
 ```bash

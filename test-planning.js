@@ -1270,6 +1270,63 @@ const tests = {
       ctx.openShiftModal = real
     }
   },
+  'clear the shown week'() {
+    const [a, b] = emps(2)
+    b.restDays = [6]
+    const k = (e, d) => `${e.vat}_${ctx.plusDaysISO(MON, d)}`
+    const shifts = {
+      [k(a, -1)]: erg('09:00', '17:00'), // the days around stay
+      [k(a, 7)]: erg('09:00', '17:00'),
+      [k(a, 0)]: erg('09:00', '17:00'),
+      [k(a, 1)]: { type: 'AN' },
+      [k(a, 2)]: { type: 'ΑΔΚΑΝ' },
+      [k(a, 3)]: erg('09:00', '17:00', { locked: true }),
+      [k(b, 4)]: { type: 'ΜΕ' },
+      [k(b, 6)]: { type: 'AN' },
+    }
+    const left = () => Object.keys(run('data').shifts).sort()
+    const start = () => {
+      setData({ employees: [a, b], planning: planning(), shifts: { ...shifts } })
+      run(`viewStart = parseISODateLocal("${MON}")`)
+    }
+    try {
+      start()
+      ctx.clearShownWeek() // locked grid
+      assert.equal(left().length, 8)
+      run('_editMode = true')
+      ctx.answer = false
+      ctx.asked.length = 0
+      ctx.clearShownWeek()
+      assert.equal(left().length, 8)
+      assert.match(ctx.asked[0], /διαγραφούν 3 εγγραφές[^]*Μένουν 2/)
+      ctx.answer = true
+      ctx.clearShownWeek()
+      assert.deepEqual(left(), [k(a, -1), k(a, 2), k(a, 3), k(a, 7), k(b, 6)].sort())
+    } finally {
+      ctx.answer = true
+      run('_editMode = false; viewStart = null')
+    }
+  },
+  'today goes to Monday at any hour'() {
+    setData({})
+    const RealDate = run('Date')
+    const render = ctx.renderGrid
+    ctx.renderGrid = () => {}
+    try {
+      for (const now of ['2026-06-08T00:10', '2026-06-09T09:00', '2026-06-09T18:00', '2026-06-14T23:50'])
+        for (const from of ['2026-06-08', '2026-06-09', '2026-05-28', '2026-07-01', '2026-12-03']) {
+          ctx.__now = now
+          run('globalThis.RD = Date; Date = class extends RD { constructor(...a) { a.length ? super(...a) : super(__now) } }')
+          run('viewStart = parseISODateLocal("' + from + '"); goToday()')
+          assert.equal(run('formatDate(viewStart)'), MON, now + ' from ' + from)
+          run('Date = RD')
+        }
+    } finally {
+      ctx.Date = RealDate
+      ctx.renderGrid = render
+      run('viewStart = null')
+    }
+  },
   'cell menu'() {
     const [e] = emps(1)
     const key = `${e.vat}_${MON}`

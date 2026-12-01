@@ -7,7 +7,7 @@ let viewStart = null // leftmost day shown (any day of week)
 
 // ─── Navigation ──────────────────────────────────────────────────────────
 function goToday() {
-  const days = Math.round((getMonday(new Date()) - parseISODateLocal(formatDate(viewStart))) / 86400000)
+  const days = Math.round((parseISODateLocal(formatDate(getMonday(new Date()))) - parseISODateLocal(formatDate(viewStart))) / 86400000)
   if (days) changeView(days)
 }
 
@@ -702,6 +702,32 @@ function writeShift(vat, dateStr, shift) {
   return ''
 }
 
+// Empties the 7 days on screen. Leave and locked cells stay; fixed rest days are filled in again.
+function clearShownWeek() {
+  if (!_editMode) return
+  const days = [0, 1, 2, 3, 4, 5, 6].map((i) => plusDaysISO(formatDate(viewStart), i))
+  const keys = []
+  let kept = 0
+  visibleEmployees(days).forEach((e) =>
+    days.forEach((ds) => {
+      const s = data.shifts[`${e.vat}_${ds}`]
+      if (!s) return
+      if (s.locked || isPaidOrUnpaidAbsence(s)) kept++
+      else if (s.type !== 'AN' || specialSunday(ds) || !isEmployed(e, ds) || !getRestDaysForEmployee(e.vat).includes(_dowOf(ds))) keys.push(`${e.vat}_${ds}`)
+    }),
+  )
+  const range = `${formatDisplayDate(parseISODateLocal(days[0]))} – ${formatDisplayDate(parseISODateLocal(days[6]))}`
+  const stay = kept ? `\nΜένουν ${kept} άδειες ή κλειδωμένα κελιά.` : ''
+  if (!keys.length) return alert(`Δεν υπάρχει κάτι για καθαρισμό (${range}).${stay}`)
+  if (!confirm(`Να καθαριστεί το πρόγραμμα ${range};\nΘα διαγραφούν ${keys.length} εγγραφές.${stay}\n\nΔεν υπάρχει αναίρεση.`)) return
+  keys.forEach((k) => delete data.shifts[k])
+  selectedCells = []
+  updateSelectionUI()
+  _ensureRestForView()
+  saveData()
+  renderAll()
+}
+
 // ─── Right click: everything that can be done with a cell ─────────────────
 let _cellMenu = [] // actions of the open menu, in the order of its buttons
 
@@ -823,7 +849,7 @@ function cellMenuItems(emp, dateStr) {
 function renderAll() {
   renderGrid()
   if (document.getElementById('timelineModal')?.classList.contains('active')) renderTimeline()
-  if (document.getElementById('leavesModal')?.classList.contains('active')) renderLeaves()
+  if (['scheduleModal', 'schedPanel-leaves'].every((id) => document.getElementById(id)?.classList.contains('active'))) renderLeaves()
   renderCompanyName()
 }
 
@@ -940,7 +966,7 @@ function openScheduleModal(tab) {
 }
 
 function _schedTabSwitch(name) {
-  ;['load', 'save', 'check', 'print'].forEach((t) => {
+  ;['load', 'save', 'check', 'print', 'summary', 'leaves'].forEach((t) => {
     document.getElementById(`schedTab-${t}`).classList.toggle('active', t === name)
     document.getElementById(`schedPanel-${t}`).classList.toggle('active', t === name)
   })
@@ -949,6 +975,8 @@ function _schedTabSwitch(name) {
     const el = document.getElementById('schedCheckMonth')
     if (!el.value) el.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
   }
+  if (name === 'summary') openSummary()
+  if (name === 'leaves') openLeaves()
   if (name === 'print') {
     document.getElementById('schedPrintDate').value = formatDate(getMonday(now))
   }
@@ -1169,13 +1197,12 @@ function _renderCheckResults(violations) {
 
 // ─── Summary modal ───────────────────────────────────────────────────────
 
-function openSummaryModal() {
+function openSummary() {
   const input = document.getElementById('summaryMonth')
   if (!input.value) {
     const now = new Date()
     input.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
   }
-  document.getElementById('summaryModal').classList.add('active')
 }
 
 function renderSummary() {

@@ -8,6 +8,7 @@ A **client-side only** Greek work scheduling app: weekly shifts, leave, business
 
 - **Week grid and day popup** — drag a shift to move or resize it (it stops at opening and closing), drag it up or down to carry it to another day or employee, click to edit. Drag names to reorder employees
 - **Edit mode** — with the Επεξεργασία button off, the grid and the day popup cannot be changed. On, one click fills an empty cell with the employee's default shift, a double click edits a filled one
+- **Clear the week** — empties the days on screen, except leave and locked cells
 - **Right click** — all options of a cell: shifts, telework, rest, every leave type, lock, clear
 - **Business hours** — per weekday, with periods of different hours; shifts outside them ask first
 - **Open Sundays** — up to 5 hours without consequences; more than that owes an extra rest day the following week

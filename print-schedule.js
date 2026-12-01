@@ -1,42 +1,41 @@
-function printSchedule() {
-  const weekEnd = new Date(currentWeekStart)
+// Seven days from start, which may be any weekday (the grid can begin anywhere)
+function printSchedule(start = currentWeekStart) {
+  const weekEnd = new Date(start)
   weekEnd.setDate(weekEnd.getDate() + 6)
-  const weekRange = `${formatDisplayDate(currentWeekStart)} – ${formatDisplayDate(weekEnd)}`
+  const weekRange = `${formatDisplayDate(start)} – ${formatDisplayDate(weekEnd)}`
   const company = escHtml(String(data.companyName || '').trim())
-
-  const holidays = getHolidaysForWeek()
 
   // ── Build header row ──────────────────────────────────────────────────────
   const dayHeaders = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(currentWeekStart)
+    const d = new Date(start)
     d.setDate(d.getDate() + i)
-    const isHol = holidays.includes(i)
-    const isSun = i === 6
-    const holName = isHol ? getHolidayName(formatDate(d)) : ''
+    const isHol = isDateHoliday(d)
+    const isSun = d.getDay() === 0
+    const holName = isHol ? getHolidayNameForDate(d) : ''
     const tag = isHol ? ' holiday' : isSun ? ' sunday' : ''
     return `<th class="day-header${tag}">
-      <div class="day-name">${DAY_ABBREV[i]}</div>
+      <div class="day-name">${DAY_ABBREV[(d.getDay() + 6) % 7]}</div>
       <div class="day-date">${d.getDate()}/${d.getMonth() + 1}</div>
       ${holName ? `<div class="hol-name">${escHtml(holName)}</div>` : ''}
     </th>`
   }).join('')
 
   // ── Build employee rows ───────────────────────────────────────────────────
-  const printed = visibleEmployees(Array.from({ length: 7 }, (_, i) => plusDaysISO(formatDate(currentWeekStart), i)))
+  const printed = visibleEmployees(Array.from({ length: 7 }, (_, i) => plusDaysISO(formatDate(start), i)))
   const rows = printed
     .map((emp) => {
       const restDays = getRestDaysForEmployee(emp.vat)
-      const weekHours = calculateWeekHours(emp.vat, currentWeekStart)
+      const weekHours = calculateWeekHours(emp.vat, getMonday(start)) // as in the grid
       const targetHours = Number(emp.weekWorkingHours || 40)
       const hoursLabel = `${weekHours}h / ${targetHours}h`
 
       const cells = Array.from({ length: 7 }, (_, i) => {
-        const d = new Date(currentWeekStart)
+        const d = new Date(start)
         d.setDate(d.getDate() + i)
         const dateStr = formatDate(d)
         const shift = data.shifts[`${emp.vat}_${dateStr}`]
-        const isHol = holidays.includes(i) || i === 6
-        const isRest = restDays.includes(i)
+        const isHol = isDateSundayOrHoliday(d)
+        const isRest = restDays.includes((d.getDay() + 6) % 7)
 
         let content = ''
         let tdClass = isHol ? ' holiday-cell' : isRest && !shift ? ' rest-cell' : ''

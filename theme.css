@@ -709,9 +709,13 @@ input[type='radio'] { accent-color: #2b659b; }
 .import-help li { margin-bottom: 4px; }
 
 /* Leaves of a month */
-.modal-content.leaves-modal { max-width: 96vw; width: 1240px; }
+/* One size for all tabs: they must not move under the pointer */
+.modal-content.sched-modal { max-width: 96vw; width: 1240px; height: min(760px, 90vh); display: flex; flex-direction: column; }
+.sched-modal .sched-tab-panel { flex: 1; min-height: 0; overflow: auto; }
+.sched-modal .sched-tabs { flex-wrap: wrap; flex-shrink: 0; }
+.sched-modal .modal-buttons { margin-top: auto !important; padding-top: 16px; }
 .leaves-head { display: flex; gap: 6px; align-items: center; margin-bottom: 12px; }
-.leaves-head h2 { flex: 1; margin: 0; }
+.leaves-head h3 { flex: 1; margin: 0; }
 #leavesBody { overflow: auto hidden; padding-bottom: 1px; }
 .leaves { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
 .leaves th,
@@ -803,6 +807,7 @@ input[type='radio'] { accent-color: #2b659b; }
 
 /* Edit mode. Off: nothing in the grid or the day popup looks editable */
 #editModeBtn[aria-pressed="true"] { background: var(--brand); color: #fff; }
+body:not(.edit-mode) #clearWeekBtn { display: none; }
 .edit-mode #scheduleTable td.day-cell:has(.bar-empty) { cursor: cell; }
 body:not(.edit-mode) :is(.seg-drag, .timeline-shift-bar, .timeline-clickable, #scheduleTable td.day-cell) { cursor: default; }
 body:not(.edit-mode) :is(.seg-drag, .timeline-shift-bar) .drag-handle { display: none; }
@@ -844,3 +849,5 @@ body:not(.edit-mode) :is(.seg-drag, .timeline-shift-bar) .drag-handle { display:
 .cell-menu :is(button, summary):is(:hover, :focus-visible) { background: #eaf1f8; }
 .cell-menu button.danger { color: #b42318; }
 .cell-menu details > button { padding-left: 20px; }
+
+#printBtn { margin-left: 14px; }
