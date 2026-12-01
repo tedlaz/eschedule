@@ -7,6 +7,8 @@ A **client-side only** Greek work scheduling app: weekly shifts, leave, business
 ## Features
 
 - **Week grid and day popup** — drag a shift to move or resize it (it stops at opening and closing), drag it up or down to carry it to another day or employee, click to edit. Drag names to reorder employees
+- **Edit mode** — with the Επεξεργασία button off, the grid and the day popup cannot be changed. On, one click fills an empty cell with the employee's default shift, a double click edits a filled one
+- **Right click** — all options of a cell: shifts, telework, rest, every leave type, lock, clear
 - **Business hours** — per weekday, with periods of different hours; shifts outside them ask first
 - **Open Sundays** — up to 5 hours without consequences; more than that owes an extra rest day the following week
 - **Public holidays** — detected automatically (`argies.js`); a holiday does not count as a rest day unless it falls on a fixed one
@@ -37,7 +39,7 @@ node test-planning.js --stamp   # before every push: renews the ?v= of the files
 
 ## Persistence
 
-Everything stays in the browser, in `localStorage` (`eschedule_state_v1`) and IndexedDB. If the stored data cannot be loaded, nothing is written over it. Keep a backup with the **Αποθήκευση** button of the toolbar and bring it back with **Φόρτωση**.
+Everything stays in the browser, in `localStorage` (`eschedule_state_v1`) and IndexedDB. If the stored data cannot be loaded, nothing is written over it. Keep a backup with **Πρόγραμμα → Αποθήκευση** and bring it back with **Πρόγραμμα → Φόρτωση**.
 
 ## File structure
 

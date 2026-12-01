@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>eSchedule</title>
-  <link rel="stylesheet" href="style.css?v=32946d4d3e">
+  <link rel="stylesheet" href="style.css?v=6a6080acf6">
   <style>
     /* ─── Toolbar ──────────────────────────────────────────────────── */
     .toolbar {
@@ -524,8 +524,8 @@
     }
 
   </style>
-  <link rel="stylesheet" href="theme.css?v=32946d4d3e">
-  <script src="xlsx.full.min.js?v=32946d4d3e"></script>
+  <link rel="stylesheet" href="theme.css?v=6a6080acf6">
+  <script src="xlsx.full.min.js?v=6a6080acf6"></script>
 </head>
 
 <body>
@@ -545,6 +545,8 @@
       <button class="btn-secondary" onclick="openPlanningModal()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Προγραμματισμός</button>
       <button class="btn-secondary btn-magic" onclick="openGeneratorModal()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v5M16.5 18.5h5"/></svg>Αυτόματο</button>
 
+      <button class="btn-secondary" id="editModeBtn" aria-pressed="false" onclick="toggleEditMode()" title="Όταν δεν είναι πατημένο, το πρόγραμμα δεν αλλάζει. Όταν είναι: κλικ σε κενό κελί βάζει το πρόγραμμα του εργαζόμενου, διπλό κλικ σε συμπληρωμένο ανοίγει τη φόρμα, δεξί κλικ δίνει όλες τις επιλογές."><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>Επεξεργασία</button>
+
       <!-- Navigation (centred) -->
       <div class="toolbar-nav">
         <button class="btn-secondary" onclick="changeView(-7)" title="Εβδομάδα πίσω" aria-label="Εβδομάδα πίσω"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-6 6 6 6M11 6l-6 6 6 6"/></svg></button>
@@ -557,8 +559,6 @@
 
       <!-- Right actions -->
       <div class="toolbar-right">
-        <button class="btn-secondary" onclick="exportScheduleAsJson()" title="Αποθήκευση όλων σε αρχείο JSON"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M4 19h16"/></svg>Αποθήκευση</button>
-        <button class="btn-secondary" onclick="importSchedule()" title="Φόρτωση από αρχείο JSON ή XLSX"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.500 8.500L12 4l4.500 4.500M4 19h16"/></svg>Φόρτωση</button>
         <button class="btn-secondary" onclick="copyPreviousWeekToCurrentWeek()" title="Αντιγραφή της προηγούμενης εβδομάδας (χωρίς άδειες)">⎘ Προηγ.→Τρέχ.</button>
         <button class="btn-danger btn-sm" onclick="resetAllData()" title="Επαναφορά όλων των δεδομένων">🗑</button>
       </div>
@@ -576,6 +576,9 @@
   <!-- ════════════════════════════════════════════════════════════════
      MODALS
      ════════════════════════════════════════════════════════════════ -->
+
+  <!-- Right click on a cell -->
+  <div id="cellMenu" class="cell-menu" popover onkeydown="cellMenuKey(event)"></div>
 
   <!-- 2a. Employee List Modal -->
   <div class="modal" id="employeeListModal">
@@ -620,10 +623,19 @@
       <div class="form-group">
         <label>Σταθερά ρεπό</label>
         <div id="employeeRestDays" class="checkbox-group"></div>
-        <div class="hint">Κανένα επιλεγμένο = κυλιόμενα ρεπό.</div>
+        <div class="hint">Κανένα, ή μόνο η Κυριακή = κυλιόμενο ρεπό. Οι ημέρες του ορίζονται στον Προγραμματισμό.</div>
+        <label for="employeeRotateFrom" style="margin-top:8px">Κυλιόμενο ρεπό: αφετηρία</label>
+        <input type="date" id="employeeRotateFrom">
+        <div class="hint">Μία ημέρα που είναι η σειρά του για ρεπό. Από εκεί προχωρά κάθε εβδομάδα. Κενό = αυτόματα.</div>
         <label class="checkbox-item" style="margin-top:8px"><input type="checkbox" id="employeeOpenSundays" style="width:auto" checked> Εργάζεται τις Κυριακές λειτουργίας (ανεξάρτητα από ρεπό και διαθεσιμότητα)</label>
       </div>
       <div class="form-group hint" id="employeeDaily"></div>
+      <div class="form-group">
+        <label for="employeeCoverGroup">Ομάδα κάλυψης</label>
+        <input type="text" id="employeeCoverGroup" list="coverGroupNames" maxlength="40" autocomplete="off" placeholder="π.χ. Υπεύθυνοι">
+        <datalist id="coverGroupNames"></datalist>
+        <div class="hint">Όσοι έχουν την ίδια ομάδα δουλεύουν αντίθετα, ώστε να υπάρχει πάντα ένας τους.</div>
+      </div>
       <div class="form-group">
         <label for="employeeLeftOn">Αποχώρηση: τελευταία ημέρα εργασίας</label>
         <input type="date" id="employeeLeftOn">
@@ -881,27 +893,28 @@
   <!-- ═══════════════════════════════════════════════════════════════
      SCRIPTS  (order matters — dependencies first)
      ═══════════════════════════════════════════════════════════════ -->
-  <script src="config.js?v=32946d4d3e"></script>
-  <script src="adeies.js?v=32946d4d3e"></script>
-  <script src="argies.js?v=32946d4d3e"></script>
-  <script src="app-state.js?v=32946d4d3e"></script>
-  <script src="date-utils.js?v=32946d4d3e"></script>
-  <script src="data-storage.js?v=32946d4d3e"></script>
-  <script src="payroll.js?v=32946d4d3e"></script>
-  <script src="hours-calc.js?v=32946d4d3e"></script>
-  <script src="shift-helpers.js?v=32946d4d3e"></script>
-  <script src="employees.js?v=32946d4d3e"></script>
-  <script src="shifts.js?v=32946d4d3e"></script>
-  <script src="planning.js?v=32946d4d3e"></script> <!-- business hours, staffing demand, weekly generator -->
+  <script src="config.js?v=6a6080acf6"></script>
+  <script src="adeies.js?v=6a6080acf6"></script>
+  <script src="argies.js?v=6a6080acf6"></script>
+  <script src="app-state.js?v=6a6080acf6"></script>
+  <script src="date-utils.js?v=6a6080acf6"></script>
+  <script src="data-storage.js?v=6a6080acf6"></script>
+  <script src="payroll.js?v=6a6080acf6"></script>
+  <script src="hours-calc.js?v=6a6080acf6"></script>
+  <script src="shift-helpers.js?v=6a6080acf6"></script>
+  <script src="employees.js?v=6a6080acf6"></script>
+  <script src="shifts.js?v=6a6080acf6"></script>
+  <script src="planning.js?v=6a6080acf6"></script> <!-- business hours, staffing demand, weekly generator -->
 
-  <script src="schedule.js?v=32946d4d3e"></script> <!-- provides ensureRestShiftsForWeek, copyPreviousWeekToCurrentWeek -->
-  <script src="timeline.js?v=32946d4d3e"></script> <!-- day-level timeline modal + drag handlers -->
-  <script src="import-data.js?v=32946d4d3e"></script> <!-- importSchedule / importXlsxScheduleFile / mergeImportedState -->
-  <script src="print-schedule.js?v=32946d4d3e"></script>
-  <script src="grid.js?v=32946d4d3e"></script> <!-- overrides renderAll() and renderTimeline() -->
-  <script src="selection.js?v=32946d4d3e"></script> <!-- multi-cell Ctrl+click selection -->
-  <script src="planning-ui.js?v=32946d4d3e"></script> <!-- planning settings + generator preview -->
-  <script src="fx.js?v=32946d4d3e"></script> <!-- motion only, wraps the render functions -->
+  <script src="schedule.js?v=6a6080acf6"></script> <!-- provides ensureRestShiftsForWeek, copyPreviousWeekToCurrentWeek -->
+  <script src="timeline.js?v=6a6080acf6"></script> <!-- day-level timeline modal + drag handlers -->
+  <script src="import-data.js?v=6a6080acf6"></script> <!-- importSchedule / importXlsxScheduleFile / mergeImportedState -->
+  <script src="print-schedule.js?v=6a6080acf6"></script>
+  <script src="grid.js?v=6a6080acf6"></script> <!-- overrides renderAll() and renderTimeline() -->
+  <script src="selection.js?v=6a6080acf6"></script> <!-- multi-cell Ctrl+click selection -->
+  <script src="planning-ui.js?v=6a6080acf6"></script> <!-- planning settings + generator preview -->
+  <script src="date-input.js?v=6a6080acf6"></script> <!-- date fields as DD/MM/YYYY -->
+  <script src="fx.js?v=6a6080acf6"></script> <!-- motion only, wraps the render functions -->
 
   <script>
     // ─── App Initialisation ────────────────────────────────────────────────

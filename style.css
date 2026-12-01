@@ -1185,10 +1185,6 @@ h1 {
   background: #15803d;
 }
 
-.plan-seg-demand {
-  background: #2563eb;
-}
-
 .plan-heat {
   width: 100%;
   table-layout: fixed;
@@ -1220,6 +1216,71 @@ h1 {
 
 .plan-heat .plan-heat-closed {
   background: #d1d5db;
+}
+
+/* Editable staffing grid */
+#demGrid {
+  overflow-x: auto;
+  border-radius: 6px;
+  user-select: none;
+}
+
+#demGrid:focus-visible {
+  outline: 2px solid #2b659b;
+  outline-offset: 2px;
+}
+
+#demGrid td,
+#demGrid th {
+  height: 32px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+#demGrid td:not(.plan-heat-closed, .plan-heat-sel):hover {
+  box-shadow: inset 0 0 0 1px #2b659b;
+}
+
+/* Dragging on the cells selects, on the names it scrolls */
+#demGrid td {
+  touch-action: none;
+}
+
+#demGrid td i {
+  font-weight: 400;
+  color: #6b7280;
+}
+
+#demGrid .plan-heat-sel {
+  box-shadow: inset 0 0 0 2px #1f3a5f;
+}
+
+.dem-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+#demSelText {
+  flex: 1 1 190px;
+}
+
+.dem-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.dem-set:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dem-step {
+  font-size: 12px;
 }
 
 .plan-empty {

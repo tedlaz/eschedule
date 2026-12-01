@@ -967,12 +967,344 @@ const tests = {
     const c = ctx.generateWeek(ctx.parseISODateLocal(XM)).rows[0].cells
     assert.strictEqual(c.filter((x) => ctx.isWorkingType(x)).length, 2)
   },
+  'cover group: opposite shifts'() {
+    const go = (list, pl = {}, shifts = {}) => {
+      setData({ employees: list, planning: planning(pl), shifts })
+      const done = []
+      for (let w = 0; w < 3; w++) done.push(ctx.generateNextWeek(monday(), {}, done))
+      return done
+    }
+    const G = (n, k = 2, x = {}) => emps(n, x).map((e, i) => (i < k ? { ...e, coverGroup: 'Υ' } : e))
+    // Two with eight hours in twelve: always opposite, rests on different days
+    const opposite = (r) => {
+      for (let d = 0; d < 6; d++) {
+        const on = [0, 1].map((i) => r.rows[i].cells[d]).filter((s) => ctx.isWorkingType(s))
+        assert(on.length, 'never both off')
+        if (on.length === 2) assert.deepStrictEqual(plain(on.map((s) => s.start)).sort(), ['09:00', '13:00'])
+      }
+    }
+    for (const n of [2, 5]) go(G(n)).forEach(opposite)
+    // ...also against the zones and with everyone's turn to rest on the same day
+    go(G(4), { demand: [{ days: [0, 1, 2, 3, 4, 5], start: '09:00', end: '13:00', min: 4 }] }).forEach(opposite)
+    go(G(3, 2, { rotateFrom: MON }), { rotatingRest: [0, 1, 2, 3, 4] }).forEach(opposite)
+    // Mornings and evenings change hands
+    const all = go(G(2)).slice(0, 2) // whole weeks alternate, so an even number of them
+    const pm = [0, 1].map((i) => all.reduce((n, r) => n + r.rows[i].cells.filter((s) => s?.start === '13:00').length, 0))
+    assert(Math.abs(pm[0] - pm[1]) <= 2, pm.join())
+    assert(all[0].warnings.some((w) => w.startsWith('Ομάδα Υ')), 'the hours of their rests are reported')
+    // Three cover everything, and the fourth does not count
+    go(G(4, 3)).forEach((r) => assert(!r.warnings.some((w) => w.startsWith('Ομάδα')), r.warnings.join()))
+    // An existing shift of the one decides the other's
+    const r = go(G(2), {}, Object.fromEntries([0, 1, 2].map((d) => ['100000000_' + dates[d], erg('13:00', '21:00', { locked: true })])))[0]
+    assert.deepStrictEqual([...new Set(r.rows[1].cells.slice(0, 3).filter((s) => ctx.isWorkingType(s)).map((s) => s.start))], ['09:00'])
+    // Alone in the group, or the other one left: no rule
+    assert(!go(G(2, 1))[0].warnings.some((w) => w.startsWith('Ομάδα')))
+    const left = G(2)
+    left[1].leftOn = '2026-06-01'
+    assert(!go(left)[0].warnings.some((w) => w.startsWith('Ομάδα')))
+    // Gaps: split, telework, over midnight, closed
+    const two = G(2)
+    const gaps = (s, pl = {}, day = MON) => {
+      setData({ employees: two, planning: planning(pl), shifts: Object.fromEntries(Object.entries(s).map(([k, v]) => ['10000000' + k, v])) })
+      return ctx.groupGapsText(ctx.groupGaps(two, day))
+    }
+    assert.strictEqual(gaps({ ['0_' + MON]: erg('09:00', '13:00', { start2: '17:00', end2: '21:00' }) }), '13:00–17:00')
+    assert.strictEqual(gaps({ ['0_' + MON]: erg('09:00', '17:00'), ['1_' + MON]: { type: 'ΤΗΛ', start: '13:00', end: '21:00' } }), '17:00–21:00')
+    assert.strictEqual(gaps({ ['0_' + MON]: erg('18:00', '02:00') }, { hours: hours('18:00', '03:00') }), '02:00–03:00')
+    assert.strictEqual(gaps({ ['0_' + MON]: erg('22:00', '06:00') }, { hours: hours('00:00', '00:00') }, dates[1]), '06:00–00:00')
+    assert.strictEqual(gaps({}, {}, dates[6]), '')
+    const back = plain(ctx.normalizeLoadedState(plain(ctx.sanitizeStateForPersist({ ...run('data'), employees: emps(2, { coverGroup: ' Υ ' }) }))))
+    assert.strictEqual(back.employees[1].coverGroup, 'Υ')
+    assert.strictEqual(ctx.mergeImportedState(back, { employees: [{ vat: '100000001', nickName: 'ν' }] }).employees[1].coverGroup, 'Υ')
+  },
+  'staffing grid: edited cells become zones'() {
+    const none = () => null
+    const open = (o) => () => o
+    const cell = (day, a, b) => ({ day, start: a * 60, end: b * 60 })
+    const set = (demand, cells, n, o = none, from, to) => plain(ctx.editDemand(demand, cells, typeof n === 'function' ? n : () => n, o, from, to))
+    const z = (days, start, end, min, x = {}) => ({ days, start, end, min, ...x })
+    // Adding, same zone on many days, erasing
+    let d = set([], [0, 1, 2].flatMap((day) => [cell(day, 9, 10), cell(day, 10, 11)]), 2)
+    assert.deepStrictEqual(d, [z([0, 1, 2], '09:00', '11:00', 2)])
+    d = set(d, [cell(1, 10, 11)], 5)
+    assert.deepStrictEqual(d, [z([0, 2], '09:00', '11:00', 2), z([1], '09:00', '10:00', 2), z([1], '10:00', '11:00', 5)])
+    d = set(d, [cell(1, 10, 11)], 2)
+    assert.deepStrictEqual(d, [z([0, 1, 2], '09:00', '11:00', 2)], 'joined again')
+    assert.deepStrictEqual(set(d, [0, 1, 2].map((x) => cell(x, 9, 11)), 0), [])
+    // Relative, each cell from its own number, never below zero
+    const two = [z([0], '09:00', '10:00', 1), z([0], '10:00', '11:00', 4)]
+    assert.deepStrictEqual(set(two, [cell(0, 9, 10), cell(0, 10, 11)], (n) => n + 1), [z([0], '09:00', '10:00', 2), z([0], '10:00', '11:00', 5)])
+    assert.deepStrictEqual(set(two, [cell(0, 9, 10)], (n) => n - 3), [z([0], '10:00', '11:00', 4)])
+    // Overlapping zones, half hours, and what lies outside the cells is kept
+    const over = [z([0], '08:30', '12:00', 1), z([0], '10:00', '11:00', 3)]
+    assert.deepStrictEqual(set(over, [cell(0, 11, 12)], 2), [z([0], '08:30', '10:00', 1), z([0], '10:00', '11:00', 3), z([0], '11:00', '12:00', 2)])
+    // Other periods and other days stay as they are
+    const season = z([0], '09:00', '12:00', 9, { from: MON, to: dates[6] })
+    assert.deepStrictEqual(set([season, z([3], '09:00', '12:00', 1)], [cell(0, 9, 10)], 1), [season, z([3], '09:00', '12:00', 1), z([0], '09:00', '10:00', 1)])
+    assert.deepStrictEqual(set([season], [cell(0, 11, 12)], 0, none, MON, dates[6]), [{ ...season, end: '11:00' }])
+    // After midnight: both ways of writing it, 24 hours
+    const late = open({ start: 1080, end: 1560 })
+    for (const zone of [z([0], '18:00', '02:00', 2), z([0], '00:00', '02:00', 2)]) {
+      d = set([zone], [cell(0, 25, 26)], 0, late)
+      setData({ planning: planning({ hours: hours('18:00', '02:00'), demand: d }) })
+      const req = ctx.requiredForDate(dates[1])
+      assert.deepStrictEqual([req[0], req[3], req[4], req[7]], [2, 2, 0, 0])
+    }
+    d = set([], [cell(0, 24, 26)], 3, late)
+    setData({ planning: planning({ hours: hours('18:00', '02:00'), demand: d }) })
+    assert.deepStrictEqual([ctx.requiredForDate(dates[1])[7], ctx.requiredForDate(dates[1])[8]], [3, 0])
+    assert.deepStrictEqual(set([], [cell(0, 0, 24)], 1), [z([0], '00:00', '00:00', 1)])
+    // An edit never changes what is required anywhere else (random zones)
+    const rnd = ctx._seededRandom(7)
+    const int = (n) => Math.floor(rnd() * n)
+    for (let t = 0; t < 300; t++) {
+      const [o, c] = [['09:00', '21:00'], ['18:00', '02:00'], ['00:00', '00:00'], ['08:30', '17:15']][t % 4]
+      const iv = ctx._rangeMinutes(o, c)
+      const zones = Array.from({ length: 1 + int(4) }, () => z([0, 1, 2, 3, 4, 5, 6].filter(() => rnd() < 0.6).concat(int(7)).filter((x, i, a) => a.indexOf(x) === i), ctx._hhmm(int(96) * 15), ctx._hhmm(int(96) * 15), 1 + int(5)))
+      const all = hours(o, c, { open: o, close: c })
+      const map = (demand) => plain(ctx.planWeekDemand({ hours: all, demand, periods: [] }, { start: 0, end: 2880 }, 15))
+      const day = int(7)
+      const start = iv.start + int((iv.end - iv.start) / 15) * 15
+      const before = map(zones)
+      before[day][start / 15] = 4
+      assert.deepStrictEqual(map(set(zones, [{ day, start, end: start + 15 }], 4, open(iv))), before, JSON.stringify([o, zones, day, start]))
+    }
+    // The grid of a period has its own zones and the hours of that period
+    const g = plain(ctx.planWeekDemand({ hours: hours(), periods: [{ from: MON, to: dates[6], hours: hours('10:00', '12:00') }], demand: [season, z([0], '09:00', '12:00', 1)] }, { start: 540, end: 780 }, 60, season))
+    assert.deepStrictEqual(g[0], [null, 9, 9, null])
+  },
+  'mornings and evenings are split within the week'() {
+    const go = (list, pl = {}, shifts = {}) => {
+      setData({ employees: list, planning: planning(pl), shifts })
+      const done = []
+      for (let w = 0; w < 4; w++) done.push(ctx.generateNextWeek(monday(), {}, done))
+      return done
+    }
+    const count = (r, i) => {
+      const l = r.rows[i].cells.map((s, d) => Math.sign(ctx.shiftLateness(s, r.dates[d])))
+      return [l.filter((x) => x < 0).length, l.filter((x) => x > 0).length]
+    }
+    // what = label; every shift is a morning or an evening, at most one apart
+    const even = (what, done) =>
+      done.forEach((r, w) =>
+        r.rows.forEach((row, i) => {
+          const [m, e] = count(r, i)
+          const all = row.cells.filter((s) => ctx.isWorkingType(s)).length
+          assert(Math.abs(m - e) <= 1 && m + e === all, what + ': week ' + w + ' E' + i + ' ' + [m, e, all])
+        }),
+      )
+    const zone = (min) => ({ demand: [{ days: [0, 1, 2, 3, 4, 5], start: '09:00', end: '21:00', min }] })
+    for (const n of [1, 2, 4, 7]) even(n + ' employees', go(emps(n)))
+    even('zone 1', go(emps(4), zone(1)))
+    even('zone 2', go(emps(6), zone(2)))
+    even('6 days', go(emps(3, { weekWorkingDays: 6, weekWorkingHours: 48 }), zone(1)))
+    // With a cover group and rotating rests, both still kept
+    const g = go(emps(5).map((e, i) => (i < 2 ? { ...e, coverGroup: 'Υ' } : e)), { rotatingRest: [0, 1, 2, 3, 4] })
+    even('group', g)
+    g.forEach((r) => {
+      assert(!r.warnings.some((w) => w.includes('σειρά')), r.warnings.join())
+      for (let d = 0; d < 6; d++) {
+        const on = [0, 1].map((i) => r.rows[i].cells[d]).filter((s) => ctx.isWorkingType(s))
+        assert(on.length && (on.length < 2 || on[0].start !== on[1].start))
+      }
+    })
+    // 14 hours open: an evening is never followed by a morning without 11 hours
+    const long = go(emps(4), { hours: hours('08:00', '22:00'), demand: [{ days: [0, 1, 2, 3, 4, 5], start: '08:00', end: '22:00', min: 1 }] })
+    even('14 hours', long)
+    // Just enough people: only exchanges between employees get this even
+    even('tight', go(emps(5), { hours: hours('08:00', '22:00'), demand: [{ days: [0, 1, 2, 3, 4, 5], start: '08:00', end: '22:00', min: 2 }] }))
+    long.forEach((r) =>
+      r.rows.forEach((x) =>
+        x.cells.forEach((s, d) => {
+          const n = x.cells[d + 1]
+          if (ctx.isWorkingType(s) && ctx.isWorkingType(n)) assert(ctx.toMinutes(n.start) + 1440 - ctx.toMinutes(s.end) >= 660)
+        }),
+      ),
+    )
+    // What the week already has counts
+    const pre = Object.fromEntries([0, 1].map((d) => ['100000000_' + dates[d], erg('13:00', '21:00', { locked: true })]))
+    const c = count(go(emps(1), {}, pre)[0], 0)
+    assert(Math.abs(c[0] - c[1]) <= 1, c.join())
+    // Staffing first, with a warning; none for whoever can only work mornings
+    const one = go(emps(1), { demand: [{ days: [0, 1, 2, 3, 4, 5], start: '09:00', end: '17:00', min: 1 }] })[0]
+    assert.deepStrictEqual(count(one, 0), [5, 0])
+    assert(one.warnings.some((w) => w.includes('5 πρωινές και 0 απογευματινές')))
+    const av = Object.fromEntries([0, 1, 2, 3, 4, 5].map((d) => [d, { start: '09:00', end: '17:00' }]))
+    assert(!go(emps(1, { availability: av }))[0].warnings.some((w) => w.includes('απογευματινές')))
+    setData({ employees: Array.from({ length: 30 }, (_, i) => ({ ...emps(1)[0], vat: String(200000000 + i) })), planning: planning(zone(12)) })
+    const t = Date.now()
+    ctx.generateWeek(monday())
+    console.log('     (30 employees, mixed: ' + (Date.now() - t) + ' ms)')
+  },
+  'rotating rest: moves every week'() {
+    // off(i) = rest days per week of an employee, as text
+    const weeks = (n, rotatingRest, count, set = () => ({}), pl = {}, shifts = {}, start = MON) => {
+      setData({ employees: emps(n).map((e, i) => ({ ...e, ...set(i) })), planning: planning({ rotatingRest, ...pl }), shifts })
+      const done = []
+      for (let w = 0; w < count; w++) done.push(ctx.generateNextWeek(ctx.parseISODateLocal(start), {}, done))
+      const off = (i) => done.map((r) => r.rows[i].cells.map((s, d) => (d < 6 && s && ['AN', 'ΜΕ'].includes(s.type) ? d : '')).join(''))
+      return { done, off: (i) => plain(off(i)) }
+    }
+    const from = (d) => () => ({ rotateFrom: dates[d] })
+    const ALL = [0, 1, 2, 3, 4]
+    let r = weeks(1, ALL, 7, from(0))
+    assert.deepStrictEqual(r.off(0), ['0', '1', '2', '3', '4', '0', '1'])
+    assert.deepStrictEqual(plain(r.done.flatMap((x) => x.warnings)), [])
+    r = weeks(1, [0, 1, 3], 4, () => ({ rotateFrom: dates[3], restDays: [6] }))
+    assert.deepStrictEqual(r.off(0), ['3', '0', '1', '3'], 'only allowed days, fixed Sunday')
+    assert.deepStrictEqual(weeks(1, [0, 1, 3], 2, from(2)).off(0), ['3', '0'], 'start on a day that is not allowed')
+    assert.deepStrictEqual(weeks(1, ALL, 3, () => ({ rotateFrom: '2026-06-29' })).off(0), ['2', '3', '4'], 'start in the future')
+    // Two rests, fixed rests, six days
+    r = weeks(1, ALL, 5, () => ({ weekWorkingDays: 4, weekWorkingHours: 32, rotateFrom: MON }))
+    assert.deepStrictEqual(r.off(0), ['01', '12', '23', '34', '04'])
+    assert.deepStrictEqual(weeks(1, [0], 2, () => ({ restDays: [2, 6] })).off(0), ['2', '2'])
+    r = weeks(1, ALL, 2, () => ({ weekWorkingDays: 6 }))
+    assert.deepStrictEqual(r.off(0), ['', ''])
+    assert.deepStrictEqual(plain(r.done[0].anchors), {})
+    // Leave or holiday on the turn: the next day, and then on as if nothing happened
+    const k = '100000000_'
+    r = weeks(1, ALL, 3, from(0), {}, { [k + dates[0]]: { type: 'ΑΔΚΑΝ' } })
+    assert.deepStrictEqual(r.off(0), ['1', '1', '2'])
+    assert(r.done[0].warnings.some((w) => w.includes('δεν μπήκε στη σειρά')))
+    // 25/12/2026 is a Friday
+    assert.deepStrictEqual(weeks(1, ALL, 2, () => ({ rotateFrom: '2026-12-25' }), {}, {}, '2026-12-21').off(0)[0], '0')
+    // Staffing comes first
+    const both = { demand: [{ days: [0], start: '09:00', end: '17:00', min: 2 }] }
+    r = weeks(2, ALL, 2, from(0), both)
+    for (const i of [0, 1]) assert(!r.off(i)[0].includes('0') && r.off(i)[1] === '1')
+    assert.strictEqual(r.done[0].warnings.filter((w) => w.includes('δεν μπήκε στη σειρά')).length, 2)
+    assert(!r.done[0].warnings.some((w) => w.includes('άτομα')), r.done[0].warnings.join())
+    // No shortage: balance does not beat the turn, even all together
+    r = weeks(6, ALL, 2, from(1))
+    for (let i = 0; i < 6; i++) assert.deepStrictEqual(r.off(i), ['1', '2'])
+    // A regularly open Sunday is preferred as rest, and worked when needed
+    const sun = { hours: hours('09:00', '21:00', { open: '09:00', close: '21:00' }) }
+    assert.deepStrictEqual(weeks(1, ALL, 2, from(0), sun).off(0), ['0', '1'])
+    r = weeks(4, ALL, 1, () => ({}), { ...sun, demand: [{ days: [6], start: '09:00', end: '17:00', min: 1 }] })
+    assert(!r.done[0].warnings.some((w) => w.includes('άτομα')))
+    // Automatic start: spread over the staff, or on from the previous week
+    r = weeks(5, ALL, 3)
+    assert.deepStrictEqual(ALL.map((i) => r.off(i).join()), ['0,1,2', '1,2,3', '2,3,4', '3,4,0', '4,0,1'])
+    const before = Object.fromEntries([0, 1, 2, 3, 4, 5].map((d) => [k + ctx.plusDaysISO(dates[d], -7), d === 2 ? { type: 'AN' } : erg('09:00', '17:00')]))
+    assert.deepStrictEqual(weeks(1, ALL, 2, () => ({}), {}, before).off(0), ['3', '4'])
+    // A displaced rest does not move the automatic start either
+    r = weeks(1, ALL, 2, () => ({}), { demand: [{ days: [0], start: '09:00', end: '17:00', min: 1 }] })
+    assert(r.off(0)[0] !== '0' && r.off(0)[1] === '1', r.off(0).join())
+    // Kept by save, load and import
+    setData({ employees: emps(1, { rotateFrom: MON }), planning: planning({ rotatingRest: [3, 0, 3, 6, 9] }) })
+    const back = plain(ctx.normalizeLoadedState(plain(ctx.sanitizeStateForPersist(run('data')))))
+    assert.deepStrictEqual([back.planning.rotatingRest, back.employees[0].rotateFrom], [[0, 3], MON])
+    const merged = plain(ctx.mergeImportedState(back, { employees: [{ vat: back.employees[0].vat, nickName: 'ν' }] }))
+    assert.deepStrictEqual([merged.planning.rotatingRest, merged.employees[0].rotateFrom], [[0, 3], MON])
+    assert(!('rotatingRest' in planning({ rotatingRest: [] })))
+  },
+  'dates are written as DD/MM/YYYY'() {
+    assert.deepStrictEqual(['2027-02-01', '2027-02', '', undefined].map(ctx.isoToGreek), ['01/02/2027', '02/2027', '', ''])
+    const ok = { '01/02/2027': '2027-02-01', '1/2/2027': '2027-02-01', '1-2-27': '2027-02-01', '31.12.2026': '2026-12-31', '01022027': '2027-02-01', ' 29/02/2028 ': '2028-02-29', '': '' }
+    Object.entries(ok).forEach(([t, iso]) => assert.strictEqual(ctx.greekToIso(t), iso, t))
+    for (const bad of ['29/02/2027', '12/31/2026', '2027-02-01', '1/2', 'x', '0/1/2027', '1/0/2027', '1/1/0001', '010227'])
+      assert.strictEqual(ctx.greekToIso(bad), null, bad)
+    assert.deepStrictEqual(['2/2027', '02/27', '022027', '13/2027', '1/2/2027'].map((t) => ctx.greekToIso(t, true)), ['2027-02', '2027-02', '2027-02', null, null])
+  },
   'settings validation'() {
     const err = (o) => ctx.planDraftError(planning(o))
     assert.strictEqual(err({}), '')
     const per = (from, to) => ({ name: 'p', from, to, hours: hours() })
     assert(err({ periods: [per('2026-01-01', '2026-01-31'), per('2026-01-31', '2026-02-05')] }))
     assert(ctx.planDraftError({ ...planning(), hours: { 0: { open: '25:00', close: '10:00' } } }))
+  },
+  'quick entry'() {
+    const [e] = emps(1)
+    const fill = (emp, p, shifts = {}, ds = MON) => {
+      setData({ employees: [emp], planning: p, shifts })
+      const error = ctx.quickFill(emp.vat, ds)
+      const s = run('data').shifts[`${emp.vat}_${ds}`]
+      return error || (s ? `${s.start}-${s.end}` : '')
+    }
+    const away = 'Ο εργαζόμενος δεν είναι διαθέσιμος αυτή την ημέρα'
+    const av = (start, end) => ({ ...e, availability: { 0: { start, end } } })
+    assert.equal(fill(e, planning()), '09:00-17:00')
+    assert.equal(fill(e, undefined), '09:00-17:00')
+    assert.equal(fill(av('13:00', '21:00'), planning()), '13:00-21:00')
+    assert.equal(fill(av('13:00', '17:00'), planning()), '13:00-17:00') // less than the contract day
+    assert.equal(fill(av('22:00', '23:00'), planning()), away)
+    assert.equal(fill({ ...e, availability: { 0: null } }, planning()), away)
+    assert.equal(fill(e, planning(), {}, dates[6]), 'Η επιχείρηση είναι κλειστή')
+    // 11 hours after the previous evening
+    assert.equal(fill(e, planning(), { [`${e.vat}_${MON}`]: erg('14:00', '23:00') }, dates[1]), '10:00-18:00')
+    // The last day takes the remainder
+    const w = { ...e, weekWorkingHours: 25, weekWorkingDays: 3 }
+    const plan = plain(ctx.dailyMinutes(w))
+    assert(plan[2] > plan[0])
+    const two = { [`${e.vat}_${MON}`]: erg('09:00', '17:00'), [`${e.vat}_${dates[1]}`]: erg('09:00', '17:00') }
+    setData({ employees: [w], planning: planning(), shifts: two })
+    assert.equal(ctx.shiftTotalHours(ctx.defaultShift(w, dates[2])) * 60, plan[2])
+    const sun = planning({ specialSundays: [{ date: dates[6], open: '11:00', close: '20:00', min: 1 }] })
+    assert.equal(fill(e, sun, {}, dates[6]), '11:00-16:00')
+  },
+  'edit mode off: the grid is locked'() {
+    const [e] = emps(1)
+    const key = `${e.vat}_${MON}`
+    let prevented = 0
+    const opened = []
+    const real = ctx.openShiftModal
+    ctx.openShiftModal = () => opened.push(1)
+    try {
+      setData({ employees: [e], planning: planning() })
+      const target = { closest: () => ({ dataset: { vat: e.vat, date: MON } }) }
+      ctx.handleDayCellClick({ detail: 1 }, e.vat, MON)
+      ctx.handleDayCellClick({ detail: 1, ctrlKey: true }, e.vat, MON)
+      ctx.openCellMenu({ target, preventDefault: () => prevented++ })
+      ctx.handleShiftBarMouseDown({ target, preventDefault: () => prevented++ })
+      ctx.timelineRowClick(e.vat, MON)
+      assert.equal(run('data').shifts[key], undefined)
+      assert.equal(run('selectedCells.length + (dragState ? 1 : 0)') + prevented + opened.length, 0)
+      run('_editMode = true')
+      ctx.handleDayCellClick({ detail: 1 }, e.vat, MON)
+      assert.deepEqual(plain(run('data').shifts[key]), erg('09:00', '17:00'))
+      ctx.handleDayCellClick({ detail: 1 }, e.vat, MON)
+      ctx.handleDayCellClick({ detail: 2 }, e.vat, MON)
+      assert.equal(opened.length, 1)
+    } finally {
+      run('_editMode = false')
+      ctx.openShiftModal = real
+    }
+  },
+  'cell menu'() {
+    const [e] = emps(1)
+    const key = `${e.vat}_${MON}`
+    const open = (shifts = {}, p = planning()) => {
+      setData({ employees: [e], planning: p, shifts })
+      return ctx.cellMenuItems(e, MON)
+    }
+    const pick = (label, shifts) => {
+      const item = open(shifts).find((x) => x.label === label)
+      const error = item.run()
+      return error || plain(run('data').shifts[key] ?? null)
+    }
+    assert.deepEqual(pick('Προεπιλεγμένο πρόγραμμα'), erg('09:00', '17:00'))
+    assert.deepEqual(pick('Βράδυ'), erg('13:00', '21:00'))
+    assert.deepEqual(pick('Ρεπό'), { type: 'AN' })
+    assert.deepEqual(pick('Τηλεργασία', { [key]: erg('10:00', '14:00', { locked: true }) }), { type: 'ΤΗΛ', start: '10:00', end: '14:00', locked: true })
+    assert.deepEqual(pick('Κανονική άδεια', { [key]: erg('10:00', '14:00', { locked: true }) }), { type: 'ΑΔΚΑΝ' })
+    assert.equal(pick('Κλείδωμα', { [key]: erg('10:00', '14:00') }).locked, true)
+    assert.equal(pick('Ξεκλείδωμα', { [key]: erg('10:00', '14:00', { locked: true }) }).locked, undefined)
+    assert.equal(pick('Εκκαθάριση', { [key]: erg('10:00', '14:00') }), null)
+    // Rest rules hold here too
+    assert.match(pick('Πρωί', { [key]: erg('13:00', '21:00'), [`${e.vat}_${ctx.plusDaysISO(MON, -1)}`]: erg('15:00', '23:30') }) + '', /11 ώρες/)
+    // A week that already breaks the 24h rest must not refuse a rest or a leave
+    const full = {}
+    for (let d = -7; d < 14; d++) full[`${e.vat}_${ctx.plusDaysISO(MON, d)}`] = erg('09:00', '21:00')
+    assert.deepEqual(pick('Ρεπό', { ...full }), { type: 'AN' })
+    assert.deepEqual(pick('Άδεια γάμου', { ...full }), { type: 'ΑΔΓΑΜ' })
+    full[key] = erg('08:00', '12:00')
+    assert.match(pick('Προεπιλεγμένο πρόγραμμα', { ...full }) + '', /24/)
+    // Every leave type is offered, what the cell already has is not
+    const labels = open({ [key]: { type: 'ΑΔΑΣ', reason: '' } }).map((x) => x.label)
+    assert(!labels.includes('Άδεια ασθένειας') && !labels.includes('Κλείδωμα'))
+    assert(plain(ctx.ADEIES).every((a) => ['ΜΕ', 'ΑΔΑΣ'].includes(a.code) || labels.includes(a.name)))
+    // Closed day: no work offered
+    assert(!open({}, planning({ hours: { ...hours(), 0: null } })).some((x) => x.group === 'work'))
   },
   'speed: 30 employees'() {
     setData({ employees: Array.from({ length: 30 }, (_, i) => ({ ...emps(1)[0], vat: String(200000000 + i) })), planning: planning({ demand: [{ days: [0, 1, 2, 3, 4, 5], start: '09:00', end: '21:00', min: 12 }] }) })

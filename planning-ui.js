@@ -5,6 +5,7 @@ let _planDraft = null // edited copy of data.planning, stored only on save
 let _planPeriod = -1 // -1 = regular hours, else index into _planDraft.periods
 let _generated = null // last generator result shown in the preview
 let _generatorUndo = null // [{key, before, after}] of the last apply
+let _generatorAnchors = {} // {vat: rotateFrom} stored by the last apply
 
 function escHtml(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -15,6 +16,9 @@ function escHtml(s) {
 function openPlanningModal() {
   _planDraft = JSON.parse(JSON.stringify(normalizePlanning(data.planning)))
   _planPeriod = -1
+  _demInit()
+  // What is still drawn from the previous draft may point to Sundays or periods that are gone
+  document.querySelectorAll('#planningModal .sched-tab-panel').forEach((el) => (el.innerHTML = ''))
   planTabSwitch('hours')
   document.getElementById('planningModal').classList.add('active')
 }
@@ -65,7 +69,7 @@ function planRefresh() {
   })
   const count = (n) => (n ? ` <span class="plan-count">${n}</span>` : '')
   document.getElementById('planTab-hours').innerHTML = 'Ωράριο' + count(_planDraft.periods.length)
-  document.getElementById('planTab-demand').innerHTML = 'Στελέχωση' + count(_planDraft.demand.length)
+  document.getElementById('planTab-demand').innerHTML = 'Στελέχωση' + count(_demRanges.length - 1)
   document.getElementById('planTab-sundays').innerHTML = 'Κυριακές' + count(_planDraft.specialSundays.length)
 }
 
@@ -91,13 +95,12 @@ const PLAN_VISUALS = {
       <span>${planHoursSummary(p ? p.hours : _planDraft.hours)}</span>
       <span class="hint">${total} την εβδομάδα</span>`
   },
-  demBar: (i) => planBarHtml([_planDraft.demand[i]], 'demand'),
-  demInfo: (i) => {
-    const r = _planDraft.demand[i]
-    const when = r.from || r.to ? `${r.from ? `από ${planDate(r.from)}` : ''} ${r.to ? `έως ${planDate(r.to)}` : ''}` : ''
-    return `<b class="plan-big">${r.days.length ? planDayList(r.days) : '—'} · ${_validRange(r) ? shortRange(r.start, r.end) : '—'}</b>
-      <span class="plan-badge plan-badge-people">${Number(r.min) || 0} ${Number(r.min) === 1 ? 'άτομο' : 'άτομα'}</span>
-      ${when ? `<span class="plan-dates">μόνο ${when}</span>` : ''}`
+  demRange: (i) => {
+    const r = _demRanges[i]
+    const zones = _planDraft.demand.filter((z) => _demKey(z) === _demKey(r))
+    const people = zones.reduce((n, z) => Math.max(n, Number(z.min) || 0), 0)
+    const when = r.from || r.to ? `${r.from ? `από ${planDate(r.from)}` : ''} ${r.to ? `έως ${planDate(r.to)}` : ''}` : 'όλο τον χρόνο'
+    return `<b>${i ? 'Περίοδος' : 'Μόνιμα'}</b><span class="plan-dates">${when}</span><span class="hint">${people ? `έως ${people} ${people === 1 ? 'άτομο' : 'άτομα'}` : 'κενό'}</span>`
   },
   heat: () => planHeatHtml(),
   sunBar: (i) => planBarHtml([{ start: _planDraft.specialSundays[i].open, end: _planDraft.specialSundays[i].close }], 'sunday'),
@@ -196,23 +199,23 @@ function planBarHtml(parts, cls) {
   return `<div class="plan-bar" style="--hour:${(6000 / (a.end - a.start)).toFixed(4)}%">${segs}</div>`
 }
 
-// People required per weekday and hour (worst quarter), regular hours, permanent zones only.
-// null = closed at that hour
-function planWeekDemand(d, axis) {
+// People required per weekday and step (worst quarter), only the zones of the range (none =
+// the permanent ones). null = closed at that time
+function planWeekDemand(d, axis, step = 60, range = {}) {
+  const hours = _demHours(d, range)
   return [0, 1, 2, 3, 4, 5, 6].map((day) => {
-    const h = d.hours?.[day]
-    const open = h && _validRange({ start: h.open, end: h.close }) ? _rangeMinutes(h.open, h.close) : null
+    const open = _demOpen(hours, day)
     const cells = []
-    for (let m = axis.start; m < axis.end; m += 60) {
+    for (let m = axis.start; m < axis.end; m += step) {
       const from = open ? Math.max(m, open.start) : m
-      const to = open ? Math.min(m + 60, open.end) : m + 60
+      const to = open ? Math.min(m + step, open.end) : m + step
       if ((d.hours && !open) || from >= to) {
         cells.push(null)
         continue
       }
       let need = 0
       d.demand.forEach((r) => {
-        if (r.from || r.to || !r.days.includes(day) || !_validRange(r)) return
+        if (_demKey(r) !== _demKey(range) || !r.days.includes(day) || !_validRange(r)) return
         const z = _rangeMinutes(r.start, r.end)
         // Zones written with after-midnight times belong to the late part of the day
         for (const off of open ? [0, DAY_MIN] : [0])
@@ -224,30 +227,207 @@ function planWeekDemand(d, axis) {
   })
 }
 
+// ── Staffing grid ──
+// One grid for the permanent zones and one per period. Cells are selected by dragging (or
+// with the arrows) and get a number of people; editDemand() turns them into zones.
+
+let _demRanges = [{ from: '', to: '' }] // [0] = permanent
+let _demRange = 0
+let _demStep = 60
+let _demSel = null // {d0, c0, d1, c1}: from the first cell to the last one, any direction
+let _demTyped = { text: '', at: 0 }
+
+function _demKey(r) {
+  return `${r?.from || ''}|${r?.to || ''}`
+}
+
+function _demInit() {
+  const keys = new Set(_planDraft.demand.map(_demKey))
+  keys.delete('|')
+  _demRanges = [{ from: '', to: '' }, ...[...keys].sort().map((k) => ({ from: k.split('|')[0], to: k.split('|')[1] }))]
+  _demRange = 0
+  _demSel = null
+  // Fine enough for what is already there
+  const off = (n) =>
+    _planDraft.demand.some((r) => _validRange(r) && (toMinutes(r.start) % n || toMinutes(r.end) % n))
+  _demStep = off(30) ? 15 : off(60) ? 30 : 60
+}
+
+// Opening hours that apply to the zones of a range
+function _demHours(d, range) {
+  const p = range?.from && (d.periods || []).find((x) => range.from >= x.from && range.from <= x.to)
+  return p ? p.hours : d.hours
+}
+
+function _demOpen(hours, day) {
+  const h = hours?.[day]
+  return h && _validRange({ start: h.open, end: h.close }) ? _rangeMinutes(h.open, h.close) : null
+}
+
 function planHeatHtml() {
   const axis = planAxis()
-  const rows = planWeekDemand(_planDraft, axis)
+  const range = _demRanges[_demRange]
+  const rows = planWeekDemand(_planDraft, axis, _demStep, range)
+  const under = _demRange ? planWeekDemand(_planDraft, axis, _demStep, { from: '', to: '' }) : null
   const max = Math.max(1, ...rows.flat().map((n) => n || 0))
-  const heads = rows[0].map((_, i) => `<th>${shortTime(_hhmm(axis.start + i * 60))}</th>`).join('')
-  const seasonal = _planDraft.demand.filter((r) => r.from || r.to).length
-  return `<table class="plan-heat"><thead><tr><th></th>${heads}</tr></thead><tbody>${rows
+  const heads = rows[0]
+    .map((_, i) => {
+      const m = axis.start + i * _demStep
+      return `<th data-c="${i}" title="${_hhmm(m)}–${_hhmm(m + _demStep)}">${m % 60 ? '' : shortTime(_hhmm(m))}</th>`
+    })
+    .join('')
+  return `<table class="plan-heat" style="min-width:${34 + rows[0].length * 22}px"><thead><tr><th data-all="1" title="Όλα"></th>${heads}</tr></thead><tbody>${rows
     .map(
       (cells, d) =>
-        `<tr><th>${DAY_ABBREV[d]}</th>${cells
-          .map((n) =>
-            n === null
-              ? '<td class="plan-heat-closed"></td>'
-              : n === 0
-                ? '<td></td>'
-                : `<td style="background:rgba(102,126,234,${(0.15 + (0.45 * n) / max).toFixed(2)})">${n}</td>`,
-          )
+        `<tr><th data-d="${d}" title="${DAYS[d]}">${DAY_ABBREV[d]}</th>${cells
+          .map((n, c) => {
+            const cls = [n === null ? 'plan-heat-closed' : '', _demInSel(d, c) ? 'plan-heat-sel' : ''].filter(Boolean).join(' ')
+            const bg = n ? ` style="background:rgba(47,110,168,${(0.15 + (0.45 * n) / max).toFixed(2)})"` : ''
+            const base = !n && under?.[d][c] ? `<i>${under[d][c]}</i>` : ''
+            return `<td data-d="${d}" data-c="${c}" class="${cls}"${bg}>${n || base}</td>`
+          })
           .join('')}</tr>`,
     )
-    .join('')}</tbody></table>
-    <p class="hint">Άτομα ανά ώρα με το κανονικό ωράριο. Γκρι = κλειστά.${seasonal ? ` ${seasonal === 1 ? 'Δεν περιλαμβάνεται 1 ζώνη' : `Δεν περιλαμβάνονται ${seasonal} ζώνες`} περιόδου.` : ''}</p>`
+    .join('')}</tbody></table>`
+}
+
+function _demBox() {
+  const s = _demSel
+  return s && { d0: Math.min(s.d0, s.d1), d1: Math.max(s.d0, s.d1), c0: Math.min(s.c0, s.c1), c1: Math.max(s.c0, s.c1) }
+}
+
+function _demInSel(d, c) {
+  const b = _demBox()
+  return !!b && d >= b.d0 && d <= b.d1 && c >= b.c0 && c <= b.c1
+}
+
+// The open cells of the selection, cut to the opening hours
+function _demCells() {
+  const b = _demBox()
+  if (!b) return []
+  const axis = planAxis()
+  const hours = _demHours(_planDraft, _demRanges[_demRange])
+  const out = []
+  for (let day = b.d0; day <= b.d1; day++)
+    for (let c = b.c0; c <= b.c1; c++) {
+      const open = _demOpen(hours, day)
+      const m = axis.start + c * _demStep
+      const start = open ? Math.max(m, open.start) : m
+      const end = open ? Math.min(m + _demStep, open.end) : m + _demStep
+      // Without hours there is no "late part" of a day: after midnight is the next day's row
+      if ((hours && !open) || start >= end || (!open && start >= DAY_MIN)) continue
+      out.push({ day, start, end })
+    }
+  return out
+}
+
+// Selection marks and the text above the grid; the cells themselves are not rendered again
+function _demMark() {
+  const wrap = document.getElementById('demGrid')
+  if (!wrap) return
+  wrap.querySelectorAll('td').forEach((td) => td.classList.toggle('plan-heat-sel', _demInSel(Number(td.dataset.d), Number(td.dataset.c))))
+  const b = _demBox()
+  const cells = _demCells()
+  const axis = planAxis()
+  const text = !b
+    ? 'Επιλέξτε ώρες στον πίνακα'
+    : `${planDayList(Array.from({ length: b.d1 - b.d0 + 1 }, (_, i) => b.d0 + i))} · ${shortRange(_hhmm(axis.start + b.c0 * _demStep), _hhmm(axis.start + (b.c1 + 1) * _demStep))}${cells.length ? '' : ' (κλειστά)'}`
+  document.getElementById('demSelText').textContent = text
+  document.querySelectorAll('#planPanel-demand .dem-set').forEach((x) => (x.disabled = !cells.length))
+}
+
+function planDemandSet(people) {
+  const cells = _demCells()
+  if (!cells.length) return
+  const range = _demRanges[_demRange]
+  const hours = _demHours(_planDraft, range)
+  _planDraft.demand = editDemand(_planDraft.demand, cells, people, (d) => _demOpen(hours, d), range.from || '', range.to || '')
+  planRefresh()
+  _demMark()
+}
+
+function planDemandAdd(n) {
+  planDemandSet((now) => now + n)
+}
+
+function planDemandStep(v) {
+  _demStep = Number(v)
+  _demSel = null
+  planRefresh()
+  _demMark()
+}
+
+// Cell, day name, hour or corner under the pointer → {d0, c0, d1, c1}
+function _demTarget(el) {
+  const x = el?.closest?.('#demGrid td, #demGrid th')
+  if (!x) return null
+  const last = Math.ceil((planAxis().end - planAxis().start) / _demStep) - 1
+  const d = x.dataset.d === undefined ? null : Number(x.dataset.d)
+  const c = x.dataset.c === undefined ? null : Number(x.dataset.c)
+  return { d0: d ?? 0, d1: d ?? 6, c0: c ?? 0, c1: c ?? last }
+}
+
+function _demPointerDown(e) {
+  const t = _demTarget(e.target)
+  if (!t || e.button) return
+  e.preventDefault()
+  document.getElementById('demGrid').focus({ preventScroll: true })
+  _demTyped.text = ''
+  _demSel = e.shiftKey && _demSel ? { ..._demSel, d1: t.d1, c1: t.c1 } : t
+  const first = { ..._demSel }
+  _demMark()
+  const move = (ev) => {
+    const to = _demTarget(document.elementFromPoint(ev.clientX, ev.clientY))
+    if (!to) return
+    // Far corner of both, so that whole days and whole hours can be dragged too
+    _demSel = {
+      d0: first.d0,
+      c0: first.c0,
+      d1: to.d0 < first.d0 ? to.d0 : Math.max(first.d0, to.d1),
+      c1: to.c0 < first.c0 ? to.c0 : Math.max(first.c0, to.c1),
+    }
+    _demMark()
+  }
+  const up = () => {
+    document.removeEventListener('pointermove', move)
+    document.removeEventListener('pointerup', up)
+    document.removeEventListener('pointercancel', up)
+  }
+  document.addEventListener('pointermove', move)
+  document.addEventListener('pointerup', up)
+  document.addEventListener('pointercancel', up)
+}
+
+function _demKeyDown(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return
+  const move = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key]
+  if (move) {
+    const last = Math.ceil((planAxis().end - planAxis().start) / _demStep) - 1
+    const s = _demSel || { d0: 0, c0: 0, d1: 0 - move[0], c1: 0 - move[1] }
+    const d = Math.max(0, Math.min(6, s.d1 + move[0]))
+    const c = Math.max(0, Math.min(last, s.c1 + move[1]))
+    _demSel = e.shiftKey ? { ...s, d1: d, c1: c } : { d0: d, c0: c, d1: d, c1: c }
+    _demTyped.text = ''
+    _demMark()
+  } else if (/^[0-9]$/.test(e.key)) {
+    // Digits typed quickly make one number
+    const now = Date.now()
+    _demTyped = { text: now - _demTyped.at < 900 ? _demTyped.text + e.key : e.key, at: now }
+    const n = Number(_demTyped.text)
+    planDemandSet(() => n)
+  } else if (e.key === 'Delete' || e.key === 'Backspace') planDemandSet(() => 0)
+  else if (e.key === '+') planDemandAdd(1)
+  else if (e.key === '-') planDemandAdd(-1)
+  else return
+  e.preventDefault()
 }
 
 // ── Hours ──
+
+function planToggleRotating(day, on) {
+  const rest = (_planDraft.rotatingRest || []).filter((d) => d !== day)
+  _planDraft.rotatingRest = on ? [...rest, day] : rest
+}
 
 function renderPlanHours() {
   const el = document.getElementById('planPanel-hours')
@@ -261,6 +441,10 @@ function renderPlanHours() {
     return
   }
   html += `<label><input type="checkbox" ${d.closedOnHolidays ? 'checked' : ''} onchange="_planDraft.closedOnHolidays=this.checked"> Κλειστά στις αργίες</label></div>
+    <div class="plan-options" role="group" aria-label="Ημέρες κυλιόμενου ρεπό"><span>Ημέρες κυλιόμενου ρεπό:</span>
+      ${[0, 1, 2, 3, 4, 5].map((i) => `<label><input type="checkbox" ${d.rotatingRest?.includes(i) ? 'checked' : ''} onchange="planToggleRotating(${i},this.checked)"> ${DAY_ABBREV[i]}</label>`).join('')}
+    </div>
+    <p class="hint" style="margin-bottom:10px">Εκτός από την Κυριακή. Κάθε εβδομάδα το ρεπό πάει στην επόμενη επιλεγμένη ημέρα. Καμία = το αυτόματο πρόγραμμα το βάζει όπου βολεύει.</p>
     <div class="plan-schedules">
       ${[-1, ...d.periods.keys()]
         .map(
@@ -333,47 +517,70 @@ function planFocusLast(panelId) {
 // ── Staffing ──
 
 function renderPlanDemand() {
-  const list = _planDraft.demand
-    .map((r, i) => {
-      const days = DAY_ABBREV.map(
-        (a, d) =>
-          `<button type="button" class="plan-chip${r.days.includes(d) ? ' active' : ''}" aria-label="${DAYS[d]}" aria-pressed="${r.days.includes(d)}" onclick="planDemandDay(${i},${d},this)">${a}</button>`,
-      ).join('')
-      return `<div class="plan-card">
-        <div class="plan-info">${_vis('demInfo', i, 'plan-info-text')}
-          <button type="button" class="btn-danger btn-sm" aria-label="Διαγραφή ζώνης" onclick="_planDraft.demand.splice(${i},1);renderPlanDemand()">🗑</button></div>
-        ${_vis('demBar', i)}
-        <div class="plan-fields">
-          <div class="plan-field">Ημέρες<div class="plan-chips">${days}</div></div>
-          <div class="plan-field">Ώρες<div class="plan-times">${_timeInput(r.start, `demand.${i}.start`, 'Από ώρα')} – ${_timeInput(r.end, `demand.${i}.end`, 'Έως ώρα')}</div></div>
-          <label>Άτομα<input type="number" class="plan-time" min="1" max="200" value="${Number(r.min)}" oninput="_planDraft.demand[${i}].min=Number(this.value);planRefresh()"></label>
-          <label>Μόνο από<input type="date" value="${escHtml(r.from)}" onchange="_planDraft.demand[${i}].from=this.value;planRefresh()"></label>
-          <label>έως<input type="date" value="${escHtml(r.to)}" onchange="_planDraft.demand[${i}].to=this.value;planRefresh()"></label>
-        </div></div>`
-    })
-    .join('')
-  document.getElementById('planPanel-demand').innerHTML =
-    (list
-      ? _vis('heat') + _vis('scale', -1, 'plan-scale-list') + list
-      : '<p class="plan-empty">Δεν υπάρχουν ζώνες. Ορίστε πόσα άτομα χρειάζονται και πότε.</p>') +
-    `<button type="button" class="plan-add plan-add-wide" onclick="planAddDemand()">+ Ζώνη στελέχωσης</button>
-     <p class="hint">Σε επικάλυψη ζωνών ισχύει ο μεγαλύτερος αριθμός ατόμων. Η τηλεργασία δεν μετράει.</p>`
+  const range = _demRanges[_demRange]
+  document.getElementById('planPanel-demand').innerHTML = `
+    <div class="plan-schedules">
+      ${_demRanges.map((_, i) => `<button type="button" class="plan-schedule${i === _demRange ? ' active' : ''}" aria-pressed="${i === _demRange}" onclick="planDemandRange(${i})">${_vis('demRange', i, 'plan-schedule-text')}</button>`).join('')}
+      <button type="button" class="plan-schedule plan-add" onclick="planAddDemandRange()">+ Περίοδος με περισσότερα άτομα</button>
+    </div>
+    ${
+      _demRange
+        ? `<div class="plan-fields">
+      <label>Από<input type="date" value="${escHtml(range.from)}" onchange="planDemandDates('from',this)"></label>
+      <label>Έως<input type="date" value="${escHtml(range.to)}" onchange="planDemandDates('to',this)"></label>
+      <button type="button" class="btn-danger btn-sm" onclick="planDeleteDemandRange()">🗑 Διαγραφή</button>
+    </div>`
+        : ''
+    }
+    <div class="dem-bar">
+      <b id="demSelText" aria-live="polite"></b>
+      <span class="dem-buttons">
+        ${[0, 1, 2, 3, 4, 5, 6].map((n) => `<button type="button" class="plan-chip dem-set" aria-label="${n} άτομα" onclick="planDemandSet(() => ${n})">${n}</button>`).join('')}
+        <button type="button" class="plan-chip dem-set" aria-label="Ένα λιγότερο" onclick="planDemandAdd(-1)">−</button>
+        <button type="button" class="plan-chip dem-set" aria-label="Ένα περισσότερο" onclick="planDemandAdd(1)">+</button>
+      </span>
+      <label class="dem-step">Ανά <select onchange="planDemandStep(this.value)">${[[60, '1 ώρα'], [30, '30΄'], [15, '15΄']].map(([v, t]) => `<option value="${v}" ${v === _demStep ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    </div>
+    <div id="demGrid" tabindex="0" role="group" aria-label="Πίνακας στελέχωσης: βέλη για επιλογή, αριθμός για άτομα" onpointerdown="_demPointerDown(event)" onkeydown="_demKeyDown(event)">${_vis('heat')}</div>
+    <p class="hint">Σύρετε πάνω στις ώρες και διαλέξτε ή πληκτρολογήστε πόσα άτομα χρειάζονται. Κλικ σε ημέρα ή ώρα = όλη η γραμμή ή η στήλη. Delete = κανένας. Γκρι = κλειστά.
+      ${_demRange ? 'Με αχνό, τα μόνιμα: ισχύει ο μεγαλύτερος αριθμός.' : ''} Η τηλεργασία δεν μετράει.</p>`
   planRefresh()
+  _demMark()
 }
 
-function planAddDemand() {
-  _planDraft.demand.push({ days: [0, 1, 2, 3, 4, 5], start: '09:00', end: '21:00', min: 1 })
+function planDemandRange(i) {
+  _demRange = i
+  _demSel = null
   renderPlanDemand()
-  planFocusLast('planPanel-demand')
 }
 
-function planDemandDay(i, day, btn) {
-  const r = _planDraft.demand[i]
-  const on = !r.days.includes(day)
-  r.days = on ? [...r.days, day].sort() : r.days.filter((d) => d !== day)
-  btn.classList.toggle('active', on)
-  btn.setAttribute('aria-pressed', on)
+function planAddDemandRange() {
+  let from = formatDate(getMonday(viewStart || new Date()))
+  while (_demRanges.some((r) => r.from === from)) from = plusDaysISO(from, 7)
+  _demRanges.push({ from, to: plusDaysISO(from, 6) })
+  planDemandRange(_demRanges.length - 1)
+}
+
+function planDemandDates(field, input) {
+  const range = _demRanges[_demRange]
+  const next = { ...range, [field]: input.value }
+  // Without dates it would become the permanent one
+  if ((!next.from && !next.to) || _demRanges.some((r) => r !== range && _demKey(r) === _demKey(next))) {
+    input.value = range[field]
+    alert('Χρειάζεται τουλάχιστον μία ημερομηνία, διαφορετική από τις άλλες περιόδους.')
+    return
+  }
+  _planDraft.demand.filter((z) => _demKey(z) === _demKey(range)).forEach((z) => Object.assign(z, next))
+  Object.assign(range, next)
   planRefresh()
+  _demMark()
+}
+
+function planDeleteDemandRange() {
+  const key = _demKey(_demRanges[_demRange])
+  _planDraft.demand = _planDraft.demand.filter((z) => _demKey(z) !== key)
+  _demRanges.splice(_demRange, 1)
+  planDemandRange(0)
 }
 
 // ── Special Sundays ──
@@ -468,6 +675,11 @@ function fillEmployeePlanningFields(emp) {
   ).join('')
   document.getElementById('employeeOpenSundays').checked = !emp?.noOpenSundays
   document.getElementById('employeeLeftOn').value = emp?.leftOn || ''
+  document.getElementById('employeeCoverGroup').value = emp?.coverGroup || ''
+  document.getElementById('coverGroupNames').innerHTML = [...new Set(data.employees.map((e) => e.coverGroup).filter(Boolean))]
+    .map((g) => `<option value="${escHtml(g)}"></option>`)
+    .join('')
+  document.getElementById('employeeRotateFrom').value = emp?.rotateFrom || ''
   showDailyMinutes()
   document.getElementById('employeeAvailability').innerHTML = DAYS.map((day, i) => {
     const a = emp?.availability?.[i]
@@ -488,6 +700,8 @@ function readEmployeePlanningFields(weekWorkingDays) {
     return { error: 'Τα σταθερά ρεπό δεν αφήνουν αρκετές ημέρες για τις μέρες εργασίας.' }
   raw.noOpenSundays = !on('employeeOpenSundays')
   raw.leftOn = val('employeeLeftOn')
+  raw.coverGroup = val('employeeCoverGroup')
+  raw.rotateFrom = val('employeeRotateFrom')
   raw.availability = {}
   for (let i = 0; i < 7; i++) {
     const start = val(`empAvS${i}`)
@@ -506,6 +720,8 @@ function applyEmployeePlanningFields(emp, fields) {
   delete emp.availability
   delete emp.noOpenSundays
   delete emp.leftOn
+  delete emp.rotateFrom
+  delete emp.coverGroup
   Object.assign(emp, fields)
 }
 
@@ -571,6 +787,7 @@ async function runGenerator() {
     dates: done[0].dates,
     warnings: done.flatMap((r) => r.warnings),
     shifts: Object.assign({}, ...done.map((r) => r.shifts)),
+    anchors: Object.assign({}, ...[...done].reverse().map((r) => r.anchors)),
   }
   _renderGenerated()
 }
@@ -621,6 +838,10 @@ function applyGenerated() {
     if (s) data.shifts[key] = s
     else delete data.shifts[key]
   })
+  _generatorAnchors = _generated.anchors || {}
+  data.employees.forEach((e) => {
+    if (_generatorAnchors[e.vat]) e.rotateFrom = _generatorAnchors[e.vat]
+  })
   _generated = null
   saveData()
   closeModal('generatorModal')
@@ -639,6 +860,10 @@ function undoGenerated() {
     if (before) data.shifts[key] = before
     else delete data.shifts[key]
   })
+  data.employees.forEach((e) => {
+    if (e.rotateFrom && e.rotateFrom === _generatorAnchors[e.vat]) delete e.rotateFrom
+  })
+  _generatorAnchors = {}
   _generatorUndo = null
   saveData()
   closeModal('generatorModal')

@@ -128,12 +128,11 @@ function renderGrid() {
 
     html += `<tr class="employee-row">
       <td class="emp-name-cell"
-          onclick="openEmployeeModal('${String(emp.vat)}')"
-          style="cursor:pointer" draggable="true" tabindex="0" data-emp="${emp.vat}" onkeydown="_empRowKey(event,'${emp.vat}')" title="Κλικ για επεξεργασία, σύρετε πάνω ή κάτω για αλλαγή σειράς (Alt+↑/↓)">
+          ${_editMode ? `onclick="openEmployeeModal('${String(emp.vat)}')" style="cursor:pointer" draggable="true"` : ''} tabindex="0" data-emp="${emp.vat}" onkeydown="_empRowKey(event,'${emp.vat}')" title="${_editMode ? 'Κλικ για επεξεργασία, σύρετε πάνω ή κάτω για αλλαγή σειράς (Alt+↑/↓)' : ''}">
         <div class="emp-line">${_avatar(emp, hoursPercent, hoursClass)}<div>
         <div class="emp-name-row">
           <span class="emp-name">${escHtml(employeeLabel(emp))}</span>
-          <span class="del-emp" onclick="event.stopPropagation();deleteEmployee('${String(emp.vat)}')" title="Διαγραφή">×</span>
+          ${_editMode ? `<span class="del-emp" onclick="event.stopPropagation();deleteEmployee('${String(emp.vat)}')" title="Διαγραφή">×</span>` : ''}
         </div>
         ${
           targetHours
@@ -211,6 +210,7 @@ function renderGrid() {
   table.innerHTML = html
   _moveNarrowLabels(table)
   table.onmousedown = _gridMouseDown
+  table.oncontextmenu = openCellMenu
   _initEmployeeRowDrag(table)
 }
 
@@ -242,7 +242,7 @@ function moveEmployee(vat, toIndex) {
 }
 
 function _empRowKey(e, vat) {
-  if (e.target !== e.currentTarget) return
+  if (!_editMode || e.target !== e.currentTarget) return
   if (e.key === 'Enter') return e.currentTarget.click()
   if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
   e.preventDefault()
@@ -643,9 +643,180 @@ function _buildWorkBar(shift, isHolSun, prevGapH, spillHtml, axis, vat, dateStr)
 
 // ─── Cell click → shift modal ─────────────────────────────────────────────
 function handleDayCellClick(event, vat, dateStr) {
-  if (_timelineDragged) return // the click that ends a drag
+  if (!_editMode || _timelineDragged) return // locked, or the click that ends a drag
   if (!data.employees.some((e) => String(e.vat) === String(vat))) return // virtual employee
+  if (!event.ctrlKey && !event.metaKey && !selectedCells.length) return _quickClick(event, String(vat), dateStr)
   handleCellClick(event, String(vat), dateStr)
+}
+
+// ─── Edit mode ────────────────────────────────────────────────────────────
+// Off (as on every load): the grid and the day popup only show, nothing in them changes.
+// On: a click fills an empty cell, a double click edits a filled one.
+let _editMode = false
+let _quickFilled = null // cell filled by the last click: its double click must not open the form
+
+function toggleEditMode() {
+  _editMode = !_editMode
+  document.getElementById('editModeBtn').setAttribute('aria-pressed', _editMode)
+  document.body.classList.toggle('edit-mode', _editMode)
+  clearSelection() // redraws the grid too
+}
+
+function _quickClick(event, vat, dateStr) {
+  const key = `${vat}_${dateStr}`
+  const again = event.detail > 1
+  if (!again) _quickFilled = null
+  if (data.shifts[key]) {
+    // detail 0 = Enter on the keyboard
+    if (event.detail !== 1 && _quickFilled !== key) openShiftModal(vat, dateStr)
+    return
+  }
+  if (again && _quickFilled === key) return
+  _quickFilled = key
+  const error = quickFill(vat, dateStr)
+  if (error) alert(error)
+}
+
+// '' = written (or the user said no), text = why not
+function quickFill(vat, dateStr) {
+  const emp = data.employees.find((e) => String(e.vat) === String(vat))
+  const shift = defaultShift(emp, dateStr)
+  if (!shift)
+    return getOpenInterval(dateStr) === null ? 'Η επιχείρηση είναι κλειστή' : 'Ο εργαζόμενος δεν είναι διαθέσιμος αυτή την ημέρα'
+  return writeShift(vat, dateStr, shift)
+}
+
+// Same rules as the shift form. '' = written (or the user said no), text = why not
+function writeShift(vat, dateStr, shift) {
+  const max = window.MAX_SHIFT_HOURS || 13
+  if (shiftTotalHours(shift) > max) return `Οι ώρες βάρδιας δεν μπορούν να υπερβαίνουν τις ${max} ώρες`
+  // Rest and leave are free, as in the form
+  for (const check of isWorkingType(shift) ? [validate11hRestBetweenDays, validate24hRestInAny7Days] : []) {
+    const r = check(vat, dateStr, shift)
+    if (!r.ok) return r.msg
+  }
+  if (isWorkingType(shift) && !confirmPlanning([{ vat, dateStr, shift }])) return ''
+  data.shifts[`${vat}_${dateStr}`] = shift
+  saveData()
+  renderAll()
+  return ''
+}
+
+// ─── Right click: everything that can be done with a cell ─────────────────
+let _cellMenu = [] // actions of the open menu, in the order of its buttons
+
+function openCellMenu(e) {
+  if (!_editMode) return
+  const td = e.target.closest('td.day-cell')
+  const emp = td && data.employees.find((x) => String(x.vat) === td.dataset.vat)
+  if (!emp) return
+  e.preventDefault()
+  _cellMenu = cellMenuItems(emp, td.dataset.date)
+  const button = (x, i) =>
+    `<button type="button" class="${x.cls || ''}" onclick="runCellMenu(${i})"><span>${escHtml(x.label)}</span>${x.hint ? `<small>${escHtml(x.hint)}</small>` : ''}</button>`
+  const group = (g) => _cellMenu.map((x, i) => (x.group === g ? button(x, i) : '')).join('')
+  const menu = document.getElementById('cellMenu')
+  const leaves = group('leaves')
+  menu.innerHTML =
+    `<div class="cell-menu-title">${escHtml(employeeLabel(emp))} · ${formatDisplayDate(parseISODateLocal(td.dataset.date))}</div>` +
+    ['edit', 'work', 'off', 'leave'].map(group).filter(Boolean).join('<hr>') +
+    (leaves ? `<details ontoggle="_placeCellMenu()"><summary>Όλες οι άδειες</summary>${leaves}</details>` : '') +
+    `<hr>${group('end')}`
+  menu._at = { x: e.clientX, y: e.clientY }
+  menu.showPopover()
+  _placeCellMenu()
+  menu.querySelector('button').focus({ preventScroll: true })
+}
+
+// Next to the pointer, always whole on screen
+function _placeCellMenu() {
+  const menu = document.getElementById('cellMenu')
+  menu.style.left = `${Math.max(8, Math.min(menu._at.x, innerWidth - menu.offsetWidth - 8))}px`
+  menu.style.top = `${Math.max(8, Math.min(menu._at.y, innerHeight - menu.offsetHeight - 8))}px`
+}
+
+function runCellMenu(i) {
+  document.getElementById('cellMenu').hidePopover()
+  const error = _cellMenu[i].run()
+  if (error) alert(error)
+}
+
+function cellMenuKey(e) {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
+  if (!step) return
+  e.preventDefault()
+  const all = [...document.querySelectorAll('#cellMenu button, #cellMenu summary')].filter((x) => x.offsetParent || x.getClientRects().length)
+  all[(all.indexOf(document.activeElement) + step + all.length) % all.length]?.focus()
+}
+
+function cellMenuItems(emp, dateStr) {
+  const vat = String(emp.vat)
+  // A selected cell stands for the whole selection
+  if (selectedCells.some((c) => c.employeeId === vat && c.dateStr === dateStr))
+    return [
+      { group: 'edit', label: `Επεξεργασία επιλεγμένων (${selectedCells.length})…`, run: openShiftModalForSelection },
+      { group: 'end', label: 'Ακύρωση επιλογής', run: clearSelection },
+    ]
+
+  const key = `${vat}_${dateStr}`
+  const cur = data.shifts[key]
+  const items = [{ group: 'edit', label: 'Επεξεργασία…', run: () => openShiftModal(vat, dateStr) }]
+  const put = (shift) => () => writeShift(vat, dateStr, cur?.locked && !isPaidOrUnpaidAbsence(shift) ? { ...shift, locked: true } : shift)
+  const same = (s) => cur && ['type', 'start', 'end', 'start2', 'end2', 'type2'].every((f) => cur[f] === s[f])
+  const add = (group, label, shift, hint) => {
+    if (!same(shift)) items.push({ group, label, hint, run: put(shift) })
+  }
+
+  const def = defaultShift(emp, dateStr)
+  const work = isWorkingType(cur)
+  if (def) {
+    const len = Math.round(shiftTotalHours(def) * 60)
+    const byStart = candidateShifts(emp, dateStr, len).sort((a, b) => toMinutes(a.start) - toMinutes(b.start))
+    const offered = new Set()
+    const offer = (label, s) => {
+      if (!s || offered.has(s.start)) return
+      offered.add(s.start)
+      add('work', label, s, shortRange(s.start, s.end))
+    }
+    offer('Προεπιλεγμένο πρόγραμμα', def)
+    offer('Πρωί', byStart[0])
+    offer('Βράδυ', byStart[byStart.length - 1])
+  }
+  const base = work ? cur : def
+  if (base && base.type !== 'ΤΗΛ') add('work', 'Τηλεργασία', { ...base, type: 'ΤΗΛ', ...(base.start2 ? { type2: 'ΤΗΛ' } : {}) }, shortRange(base.start, base.end))
+  if (work && cur.type === 'ΤΗΛ') add('work', 'Στην επιχείρηση', { ...cur, type: 'ΕΡΓ', ...(cur.start2 ? { type2: 'ΕΡΓ' } : {}) }, shortRange(cur.start, cur.end))
+
+  add('off', 'Ρεπό', { type: 'AN' })
+  add('off', 'Μη εργασία', { type: 'ΜΕ' })
+  const common = ['ΑΔΚΑΝ', 'ΑΔΑΣ']
+  common.forEach((c) => add('leave', absenceLabel(c), { type: c }))
+  getAdeies().forEach((a) => a.code !== 'ΜΕ' && !common.includes(a.code) && add('leaves', a.name, { type: a.code }))
+
+  if (cur && !isPaidOrUnpaidAbsence(cur))
+    items.push({
+      group: 'end',
+      label: cur.locked ? 'Ξεκλείδωμα' : 'Κλείδωμα',
+      run: () => {
+        const { locked, ...rest } = cur
+        data.shifts[key] = locked ? rest : { ...rest, locked: true }
+        saveData()
+        renderAll()
+      },
+    })
+  items.push({ group: 'end', label: 'Επιλογή κελιού', hint: 'Ctrl+κλικ', run: () => toggleCellSelection(vat, dateStr) })
+  items.push({ group: 'end', label: 'Ημέρα (timeline)', run: () => openGridDayTimeline(dateStr) })
+  if (cur)
+    items.push({
+      group: 'end',
+      label: 'Εκκαθάριση',
+      cls: 'danger',
+      run: () => {
+        delete data.shifts[key]
+        saveData()
+        renderAll()
+      },
+    })
+  return items
 }
 
 // ─── renderAll shim (called by existing modules after save/change) ─────────
@@ -946,6 +1117,11 @@ function runScheduleCheck() {
       })
     // Skip weeks that have not been scheduled at all
     if (!data.employees.some((e) => calculateWeekHours(e.vat, getMonday(parseISODateLocal(dateStr))) > 0)) return
+    coverGroups(dateStr).forEach((members, name) => {
+      const gaps = groupGaps(members, dateStr)
+      if (gaps.length)
+        violations.push({ sev: 'warn', emp: null, date: dateStr, msg: `Ομάδα ${escHtml(name)}, δεν υπάρχει κανείς: ${groupGapsText(gaps)}` })
+    })
     shortagesForDate(dateStr).forEach((s) =>
       violations.push({ sev: 'warn', emp: null, date: dateStr, msg: `Στελέχωση ${shortageText(s)}` }),
     )

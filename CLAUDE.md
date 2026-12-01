@@ -20,7 +20,7 @@ Scripts must be loaded in this exact order (dependencies flow downward):
 config.js → adeies.js → argies.js → app-state.js → date-utils.js →
 data-storage.js → payroll.js → hours-calc.js → shift-helpers.js →
 employees.js → shifts.js → planning.js → schedule.js → timeline.js →
-import-data.js → print-schedule.js → grid.js → selection.js → planning-ui.js → fx.js
+import-data.js → print-schedule.js → grid.js → selection.js → planning-ui.js → date-input.js → fx.js
 ```
 
 App initialisation is an inline `<script>` block at the end of `index.html` (no separate `app.js`).
@@ -49,6 +49,7 @@ App initialisation is an inline `<script>` block at the end of `index.html` (no 
 | `planning.js` | Business hours, availability, staffing demand, weekly generator (no DOM) |
 | `planning-ui.js` | Planning modal, employee planning fields, generator preview |
 | `theme.css` | Look and motion, loaded last. Flat blue-grey palette in `:root` |
+| `date-input.js` | Shows every `type="date"`/`"month"` field as DD/MM/YYYY; `.value` of the field stays ISO |
 | `fx.js` | Animations and the "now" line; wraps the render functions, changes no data |
 | `test-planning.js` | `node test-planning.js` — run after touching planning or storage |
 | `import-data.js` | JSON schedule import and state merge |
@@ -64,13 +65,13 @@ App initialisation is an inline `<script>` block at the end of `index.html` (no 
   weekHolidays: {},        // key: "YYYY-MM-DD" → array of day indices 0–6
   customHolidayNames: {},  // key: "YYYY-MM-DD" → string
   shifts: {},              // key: "employeeVat_YYYY-MM-DD" → shift object
-  planning: { hours?, periods, closedOnHolidays, demand, specialSundays }, // optional
+  planning: { hours?, periods, closedOnHolidays, demand, specialSundays, rotatingRest? }, // optional
 }
 ```
 
 ### Employee Object
 ```js
-{ vat, nickName, weekWorkingHours, weekWorkingDays, restDays?, availability?, noOpenSundays?, leftOn? }
+{ vat, nickName, weekWorkingHours, weekWorkingDays, restDays?, availability?, noOpenSundays?, leftOn?, rotateFrom?, coverGroup? }
 ```
 
 ### Shift Object
@@ -107,17 +108,26 @@ Night-work and hour threshold rules only (no monetary calculations):
 ## Rest Days
 `getRestDaysForEmployee()` returns `emp.restDays`, or `[5, 6]` (Sat, Sun) when absent.
 `[]` means rotating rest days: no rest is auto-filled.
+`planning.rotatingRest` (weekdays 0–5): the generator moves the rest of `[]`/`[6]` employees to the next of these days every week. Preferred, gives way to staffing shortages; absent = no rotation.
+The turn is counted from `emp.rotateFrom` (`rotationOrder`), never from the last rest. It is stored when a generated schedule is applied.
 A public holiday never counts as rest (`holidayNotRest`), except Sunday, the employee's fixed rest day, or a weekday the shop is always closed: the rest goes to another day (`holidayRestStatus`).
 
 ## Planning
-Business hours are per weekday. There are no shift templates: shift length comes from the contract (`dailyMinutes`: equal days, the remainder on the last day), times from the staffing zones. For fixed times use the employee's availability. Mornings and evenings are shared fairly over the previous 8 weeks (`shiftLateness`).
+Business hours are per weekday. There are no shift templates: shift length comes from the contract (`dailyMinutes`: equal days, the remainder on the last day), times from the staffing zones. For fixed times use the employee's availability. Mornings and evenings are shared fairly over the previous 8 weeks (`shiftLateness`). Each employee's week is also split between them (3/2), always: `MIX`, `exchange()`. Staffing, cover groups and rest turns come first.
+The staffing tab is one editable grid for the permanent zones and one per period (`from`/`to`); `editDemand` turns edited cells into zones.
 Shifts outside business hours or availability only warn (`confirmPlanning`); the generator never creates them.
 Without `planning.hours` there is no business-hours check.
 `planning.specialSundays` (`{date, open, close, min, staff?}`): work there is outside the week's days and the 24h-rest check; over 5h owes one extra rest day next week (`sundayRestDebt`). The generator gives everyone available a shift of up to 5h (`staff: 'min'`: only as needed).
 `normalizePlanning` / `employeePlanningFields` whitelist the stored fields: add new ones there or they are lost on save.
 
+`coverGroup` (a name, shared by two or more employees): the generator keeps one of them present at every open hour, so two get opposite shifts. It outweighs the staffing zones (`GROUP`) and the rest rotation; manual edits are free, gaps show in the generator and the schedule check.
+
 `leftOn` is the last day of work (`isEmployed`); lists for given days use `visibleEmployees`. `locked` cells are never changed by the generator (manual edits are free).
 `moveShift` carries a shift to another day or employee: all rules are checked with both cells changed, all or nothing.
+
+Edit mode (toolbar toggle «Επεξεργασία», `_editMode` in `grid.js`, off on load, never stored). Off: no click, drag, right click or row move changes the grid or the day popup; every new grid gesture must check it. On: a click writes `defaultShift` into an empty cell, a double click edits a filled one (rest and leave included). All rules are checked.
+
+Right click on a cell opens `#cellMenu` (native popover): `cellMenuItems` builds the options, `writeShift` checks the rules.
 
 ## Summary Modal
 Open Sundays (`specialSundays`) count only as premium: outside weekly hours, never weekly overtime (`_roundRobinWeek`).

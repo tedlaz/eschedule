@@ -78,7 +78,7 @@ function renderTimeline() {
     }
 
     html += `<div class="timeline-employee-row" data-vat="${emp.vat}">
-      <div class="timeline-employee-name${working ? '' : ' timeline-name-off'}"><button type="button" class="timeline-edit" title="Επεξεργασία" onclick="openShiftModal('${emp.vat}','${dateStr}')">${escHtml(employeeLabel(emp))} <span aria-hidden="true">✎</span></button>${gapBadge}${sundayDebtBadge(emp.vat, formatDate(currentWeekStart))}${holidayRestBadge(emp.vat, formatDate(currentWeekStart))}${sundayNote(emp.vat, dateStr)}</div>
+      <div class="timeline-employee-name${working ? '' : ' timeline-name-off'}">${_editMode ? `<button type="button" class="timeline-edit" title="Επεξεργασία" onclick="openShiftModal('${emp.vat}','${dateStr}')">${escHtml(employeeLabel(emp))} <span aria-hidden="true">✎</span></button>` : escHtml(employeeLabel(emp))}${gapBadge}${sundayDebtBadge(emp.vat, formatDate(currentWeekStart))}${holidayRestBadge(emp.vat, formatDate(currentWeekStart))}${sundayNote(emp.vat, dateStr)}</div>
       <div class="timeline-employee-hours timeline-clickable" onclick="timelineRowClick('${emp.vat}','${dateStr}')">${cellsHtml}${bars}</div>
     </div>`
   })
@@ -273,7 +273,7 @@ function _dayMonth(ds) {
 let _timelineDragged = false
 
 function timelineRowClick(vat, dateStr) {
-  if (!_timelineDragged) openShiftModal(vat, dateStr)
+  if (_editMode && !_timelineDragged) openShiftModal(vat, dateStr)
 }
 
 // Timeline drag functionality
@@ -289,6 +289,7 @@ function initTimelineDragHandlers() {
 
 // Bars of the day popup and of the week grid (.seg-drag)
 function handleShiftBarMouseDown(e) {
+  if (!_editMode) return
   const bar = e.target.closest('.timeline-shift-bar, .seg-drag')
   if (!bar || e.button) return
 

@@ -18,6 +18,27 @@ function formatDisplayDate(date) {
   return date.toLocaleDateString('el-GR', { month: 'numeric', day: 'numeric', year: 'numeric' })
 }
 
+// "2027-02-01" → "01/02/2027", "2027-02" → "02/2027"
+function isoToGreek(iso) {
+  return String(iso || '').split('-').reverse().join('/')
+}
+
+// "1/2/2027", "1-2-27", "01022027" → "2027-02-01"; with month "2/2027" → "2027-02".
+// '' stays '', null = not a date
+function greekToIso(text, month = false) {
+  const s = String(text || '').trim()
+  if (!s) return ''
+  const p = /^\d+$/.test(s)
+    ? s.match(month ? /^(\d{2})(\d{4})$/ : /^(\d{2})(\d{2})(\d{4})$/)
+    : s.match(month ? /^(\d{1,2})[\/.\- ](\d{4}|\d{2})$/ : /^(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{4}|\d{2})$/)
+  if (!p) return null
+  const [d, m, y] = month ? [1, Number(p[1]), p[2]] : [Number(p[1]), Number(p[2]), p[3]]
+  const year = Number(y.length === 2 ? `20${y}` : y)
+  const date = new Date(year, m - 1, d)
+  if (year < 1900 || date.getFullYear() !== year || date.getMonth() !== m - 1 || date.getDate() !== d) return null
+  return formatDate(date).slice(0, month ? 7 : 10)
+}
+
 function getWeekKey() {
   return formatDate(currentWeekStart)
 }

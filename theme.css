@@ -667,7 +667,6 @@ input[type='radio'] { accent-color: #2b659b; }
 .plan-seg { border-radius: 8px; }
 .plan-seg { transition: left 0.35s var(--ease), width 0.35s var(--ease); }
 .plan-seg-open { background: var(--tel); }
-.plan-seg-demand { background: var(--work); }
 
 /* Generator preview */
 .gen-table tbody tr { animation: rise 0.35s var(--ease) backwards; }
@@ -760,3 +759,88 @@ input[type='radio'] { accent-color: #2b659b; }
   .avatar { display: none; }
   .toolbar-nav { flex-wrap: wrap; order: -1; width: 100%; justify-content: center; }
 }
+
+/* Date fields: DD/MM/YYYY text in front of the native field (date-input.js) */
+.date-gr { position: relative; display: inline-flex; vertical-align: middle; }
+.form-group .date-gr { display: flex; }
+.date-gr input[type].date-gr-text {
+  width: 138px;
+  padding: 7px 36px 7px 10px;
+  border: 1.5px solid #c3cfdc;
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--ink);
+  box-sizing: border-box;
+}
+.form-group .date-gr input[type].date-gr-text { width: 100%; }
+.date-gr-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  padding: 5px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.date-gr-btn:hover { background: var(--tint); transform: translateY(-50%); }
+.date-gr-btn .ico { margin: 0; }
+/* Only its calendar is used: it opens under the field */
+.date-gr > input[data-greek] {
+  position: absolute !important;
+  inset: auto 0 0 0;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Edit mode. Off: nothing in the grid or the day popup looks editable */
+#editModeBtn[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.edit-mode #scheduleTable td.day-cell:has(.bar-empty) { cursor: cell; }
+body:not(.edit-mode) :is(.seg-drag, .timeline-shift-bar, .timeline-clickable, #scheduleTable td.day-cell) { cursor: default; }
+body:not(.edit-mode) :is(.seg-drag, .timeline-shift-bar) .drag-handle { display: none; }
+
+/* Right click on a cell */
+.cell-menu {
+  margin: 0;
+  inset: auto;
+  padding: 6px;
+  min-width: 230px;
+  max-width: min(400px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  border: 1px solid #c3cfdc;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 12px 36px rgba(20, 38, 60, 0.28);
+}
+.cell-menu-title { padding: 4px 10px 6px; font-size: 0.8rem; font-weight: 700; }
+.cell-menu hr { margin: 4px 0; border: 0; border-top: 1px solid #e1e8ef; }
+.cell-menu button,
+.cell-menu summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.cell-menu summary::after { content: '▾'; }
+.cell-menu button small { color: #5b6b7d; white-space: nowrap; }
+.cell-menu :is(button, summary):is(:hover, :focus-visible) { background: #eaf1f8; }
+.cell-menu button.danger { color: #b42318; }
+.cell-menu details > button { padding-left: 20px; }
