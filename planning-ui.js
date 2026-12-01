@@ -757,6 +757,9 @@ function openGeneratorModal() {
   document.getElementById('genReplaceShifts').checked = false
   document.getElementById('genReplaceRest').checked = false
   document.getElementById('genWeeks').value = '1'
+  const monday = formatDate(getMonday(new Date(currentWeekStart)))
+  document.getElementById('genFrom').innerHTML = DAYS.map((name, d) => `<option value="${plusDaysISO(monday, d)}">${name} ${formatDisplayDate(parseISODateLocal(plusDaysISO(monday, d)))}</option>`).join('')
+  document.getElementById('genFrom').value = continueFrom(currentWeekStart)
   runGenerator()
   document.getElementById('generatorModal').classList.add('active')
 }
@@ -769,6 +772,7 @@ async function runGenerator() {
   const opts = {
     replaceShifts: document.getElementById('genReplaceShifts').checked,
     replaceRest: document.getElementById('genReplaceRest').checked,
+    from: document.getElementById('genFrom').value,
   }
   const weeks = Number(document.getElementById('genWeeks').value) || 1
   const done = [generateNextWeek(currentWeekStart, opts, [])]

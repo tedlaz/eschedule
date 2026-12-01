@@ -120,6 +120,8 @@ Without `planning.hours` there is no business-hours check.
 `planning.specialSundays` (`{date, open, close, min, staff?}`): work there is outside the week's days and the 24h-rest check; over 5h owes one extra rest day next week (`sundayRestDebt`). The generator gives everyone available a shift of up to 5h (`staff: 'min'`: only as needed).
 `normalizePlanning` / `employeePlanningFields` whitelist the stored fields: add new ones there or they are lost on save.
 
+The generator goes on from `opts.from` (default `continueFrom`: the day after the days scheduled from Monday on). Earlier days are never changed; the hours left of the contract are split over the remaining days (`p.plan`), same start times preferred.
+
 `coverGroup` (a name, shared by two or more employees): the generator keeps one of them present at every open hour, so two get opposite shifts. It outweighs the staffing zones (`GROUP`) and the rest rotation; manual edits are free, gaps show in the generator and the schedule check.
 
 `leftOn` is the last day of work (`isEmployed`); lists for given days use `visibleEmployees`. `locked` cells are never changed by the generator (manual edits are free).

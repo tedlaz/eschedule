@@ -263,6 +263,58 @@ const tests = {
     for (const r of done)
       r.rows.forEach((x) => r.dates.forEach((ds, i) => assert(ctx.validate11hRestBetweenDays(x.emp.vat, ds, x.cells[i] || { type: 'AN' }).ok)))
   },
+  'generator: goes on from the days already scheduled'() {
+    const k = (i, d) => `10000000${i}_${dates[d]}`
+    const go = (shifts, x = {}, o = {}) => {
+      setData({ employees: emps(2, x), shifts, planning: planning(o.planning) })
+      const from = o.from || ctx.continueFrom(monday())
+      return { from, r: ctx.generateWeek(monday(), { from, replaceShifts: true, replaceRest: true }) }
+    }
+    // Monday to Wednesday, one person 9 hours a day and the other 6
+    const half = {}
+    for (let d = 0; d < 3; d++) Object.assign(half, { [k(0, d)]: erg('09:00', '18:00'), [k(1, d)]: erg('15:00', '21:00') })
+    let { from, r } = go(half)
+    assert.strictEqual(from, dates[3])
+    assert(Object.keys(r.shifts).every((x) => x.slice(-10) >= dates[3]), 'the days before are not touched, even with replace')
+    // 27 done + 13 = 40. 18 done + 16: no day over 8 hours, and it says what is missing
+    assert.deepStrictEqual(plain(r.rows.map((x) => x.hours)), [40, 34])
+    assert(r.warnings.some((w) => w.includes('34 ώρες')), r.warnings.join())
+    r.rows.forEach((x) => dates.forEach((ds, i) => assert(ctx.validate11hRestBetweenDays(x.emp.vat, ds, x.cells[i] || { type: 'AN' }).ok)))
+    // Contract done: no more work. Two hours left: one short day
+    for (const [end, total] of [['21:00', 40], ['19:30', 40]]) {
+      const s = {}
+      for (let d = 0; d < 4; d++) s[k(0, d)] = s[k(1, d)] = erg(end === '21:00' ? '11:00' : '10:00', end)
+      r = go(s).r
+      assert.deepStrictEqual(plain(r.rows.map((x) => x.hours)), [total, total])
+    }
+    // An empty cell of a day before was a day off, and stays empty
+    const gap = { ...half }
+    delete gap[k(1, 1)]
+    ;({ from, r } = go(gap))
+    assert.strictEqual(from, dates[3])
+    assert(!(k(1, 1) in r.shifts) && r.rows[1].cells.filter(ctx.isWorkingType).length === 5)
+    // Absence counts as a contract day
+    r = go({ ...half, [k(0, 2)]: { type: 'ΑΔΚΑΝ' } }).r
+    assert.strictEqual(r.rows[0].hours + r.rows[0].credited, 40)
+    // Half hours and unequal contracts: the remainder is kept
+    const u = {}
+    for (let d = 0; d < 3; d++) u[k(0, d)] = u[k(1, d)] = erg('09:00', '15:00')
+    assert.deepStrictEqual(plain(go(u, { weekWorkingHours: 31 }).r.rows.map((x) => x.hours)), [31, 31])
+    for (let d = 0; d < 3; d++) u[k(0, d)] = u[k(1, d)] = erg('09:00', '15:30')
+    assert.deepStrictEqual(plain(go(u, { weekWorkingHours: 31 }).r.rows.map((x) => x.hours)), [31, 31])
+    // The rest of the days before is the turn of the rotation
+    r = go({ ...half, [k(0, 1)]: { type: 'AN' } }, {}, { planning: { rotatingRest: [0, 1, 2, 3, 4, 5] } }).r
+    assert.strictEqual(r.anchors['100000000'], dates[1])
+    // Where it goes on from
+    setData({ employees: emps(3), planning: planning() })
+    const at = (s) => ((run('data').shifts = s), ctx.continueFrom(monday()))
+    assert.strictEqual(at({}), MON)
+    assert.strictEqual(at({ [k(0, 0)]: erg('09:00', '17:00') }), MON, 'one shift is not a scheduled day')
+    assert.strictEqual(at({ [k(0, 4)]: erg('09:00', '17:00'), [k(1, 4)]: erg('09:00', '17:00') }), MON, 'only days from Monday on')
+    const full = {}
+    for (let d = 0; d < 6; d++) full[k(0, d)] = full[k(1, d)] = erg('09:00', '17:00')
+    assert.strictEqual(at(full), MON, 'nothing left')
+  },
   'generator: Saturdays are shared fairly'() {
     const mixed = emps(8).map((e, i) => ({ ...e, weekWorkingHours: [40, 30, 40, 20][i % 4], weekWorkingDays: [5, 5, 5, 4][i % 4] }))
     setData({ employees: mixed, planning: planning({ closedOnHolidays: false, demand: [{ days: [0, 1, 2, 3, 4], start: '09:00', end: '21:00', min: 3 }, { days: [5], start: '09:00', end: '21:00', min: 2 }] }) })

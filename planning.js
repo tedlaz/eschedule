@@ -584,7 +584,10 @@ function _seededRandom(seed) {
 // to the last day (31h in 5 days = 6+6+6+6+7), spilling backwards past 8h.
 function dailyMinutes(emp) {
   const week = Math.round(Number(emp.weekWorkingHours || 40) * 60)
-  const days = Math.max(1, Math.round(Number(emp.weekWorkingDays || 5)))
+  return splitMinutes(week, Math.max(1, Math.round(Number(emp.weekWorkingDays || 5))))
+}
+
+function splitMinutes(week, days) {
   const base = Math.floor(week / days / 30) * 30 || Math.floor(week / days)
   const out = new Array(days).fill(base)
   const cap = Math.max(480, base + 30)
@@ -654,7 +657,7 @@ function _allowedShift(emp, s, dateStr) {
 // before or after the shift, whichever covers more. Expects data.shifts === result.
 function _addRemainder(p, placed, result) {
   const { emp } = p
-  const plan = dailyMinutes(emp)
+  const plan = p.plan || dailyMinutes(emp)
   const base = plan[0]
   const week = plan.reduce((a, b) => a + b, 0)
   const mine = placed.filter((x) => x.p === p).sort((x, y) => y.f.d - x.f.d)
@@ -666,7 +669,8 @@ function _addRemainder(p, placed, result) {
     else if (isPaidOrUnpaidAbsence(s) || holidayNotRest(emp.vat, ds)) used += base
   })
   if (p.leaving) return // not a whole week
-  let left = Math.min(week - base * plan.length, week - used)
+  // p.plan is only what the days before have left over, so nothing is taken off it
+  let left = p.plan ? week - base * plan.length : Math.min(week - base * plan.length, week - used)
   for (const { f, c } of mine) {
     if (left <= 0) break
     const k = `${emp.vat}_${f.ds}`
@@ -718,7 +722,25 @@ const TURN = 990
 // A quarter without anyone of a cover group weighs as much as this many missing people
 const GROUP = 5
 
-// opts: {replaceShifts, replaceRest, anchors?}. Never modifies data.shifts.
+// The day a half-planned week goes on from: the one after the days already scheduled, counted
+// from Monday. A single shift is not a scheduled day: at least half of the staff work, or
+// nobody is left without an entry. Monday when there are none, or nothing left to plan.
+function continueFrom(weekStart) {
+  const monday = formatDate(getMonday(new Date(weekStart)))
+  const dates = Array.from({ length: 7 }, (_, i) => plusDaysISO(monday, i))
+  let next = 0
+  for (let d = 0; d < 7; d++) {
+    if (getOpenInterval(dates[d]) === null) continue
+    const cells = data.employees.filter((e) => isEmployed(e, dates[d])).map((e) => data.shifts[`${e.vat}_${dates[d]}`])
+    const working = cells.filter(isWorkingType).length
+    if (!working || (working * 2 < cells.length && cells.some((s) => !s))) break
+    next = d + 1
+  }
+  return dates.slice(next).some((ds) => getOpenInterval(ds)) ? dates[next] : monday
+}
+
+// opts: {replaceShifts, replaceRest, anchors?, from?}. The days of the week before `from`
+// stay as they are, empty cells too, and the week goes on from them. Never modifies data.shifts.
 // Returns {shifts: {key: shift|null} (changed cells only), warnings: [text], rows, dates,
 // anchors: {vat: rotateFrom} of the employees who have none stored}
 function generateWeek(weekStart, opts = {}) {
@@ -728,9 +750,11 @@ function generateWeek(weekStart, opts = {}) {
   const saved = data.shifts
   const base = { ...saved }
   const key = (emp, ds) => `${emp.vat}_${ds}`
+  const done = (ds) => !!opts.from && ds < opts.from
 
   data.employees.forEach((emp) =>
     dates.forEach((ds) => {
+      if (done(ds)) return
       const s = base[key(emp, ds)]
       if (s?.locked) return
       if (opts.replaceShifts && isWorkingType(s)) delete base[key(emp, ds)]
@@ -757,7 +781,7 @@ function generateWeek(weekStart, opts = {}) {
       const s = base[key(emp, ds)]
       if (specialSunday(ds)) return // staffed separately, outside the week's days
       if (isWorkingType(s) || isPaidOrUnpaidAbsence(s)) used++
-      else if (!s && !rest.includes(d)) {
+      else if (!s && !done(ds) && !rest.includes(d)) {
         const cands = candidateShifts(emp, ds).map((shift) => ({ shift, ivs: _onsiteIntervals(shift) }))
         const holiday = holidayNotRest(emp.vat, ds)
         // An open holiday cannot be the day off either, so it is worked first
@@ -798,12 +822,39 @@ function generateWeek(weekStart, opts = {}) {
     const days = debt ? debt.allowed : Number(emp.weekWorkingDays || 5)
     if (tooShort.length)
       warnings.push(`${employeeLabel(emp) || emp.vat}: ${planHoursText(dailyMinutes(emp)[0])} ανά ημέρα δεν χωρούν στο ωράριο (${tooShort.join(', ')})`)
-    free.forEach((f) => f.cands.forEach((c) => (c.late = shiftLateness(c.shift, f.ds))))
     const leaving = !isEmployed(emp, dates[6])
-    const target = Math.max(0, Math.min(days - used, leaving ? free.length : 7))
+    let target = Math.max(0, Math.min(days - used, leaving ? free.length : 7))
+    // The days before: same hours if possible, and the rest of the contract in the days left
+    const fixed = dates
+      .filter((ds) => done(ds) && !specialSunday(ds) && isWorkingType(base[key(emp, ds)]))
+      .map((ds) => ({ shift: base[key(emp, ds)], late: shiftLateness(base[key(emp, ds)], ds) }))
+    let plan = null
+    if (fixed.length && !leaving && Math.min(target, free.length)) {
+      const normal = dailyMinutes(emp)
+      let left = normal.reduce((a, b) => a + b, 0) - (debt ? normal[0] : 0)
+      let n = Math.min(target, free.length)
+      const worked = dates.filter((ds) => !specialSunday(ds) && isWorkingType(base[key(emp, ds)])).map((ds) => Math.round(shiftTotalHours(base[key(emp, ds)]) * 60))
+      left -= worked.reduce((a, b) => a + b, 0) + normal[0] * (used - worked.length)
+      // Hours as in the contract: nothing to make up for
+      const kept = worked.every((m) => m === normal[0]) && left === normal[0] * n + (normal.reduce((a, b) => a + b, 0) - normal[0] * normal.length)
+      if (!kept) {
+        // No shift under two hours, unless the contract itself has them: fewer days instead
+        const few = Math.max(0, Math.min(n, Math.floor(left / Math.min(120, normal[0]))))
+        if (few < n) target = n = few
+        if (n) {
+          // Up to 8 hours a day, or what the contract has
+          plan = splitMinutes(Math.min(left, n * Math.max(480, normal[0])), n)
+          free.forEach((f) => (f.cands = candidateShifts(emp, f.ds, plan[0]).map((shift) => ({ shift, ivs: _onsiteIntervals(shift) }))))
+          for (let i = free.length - 1; i >= 0; i--) if (!free[i].cands.length) free.splice(i, 1)
+        }
+      }
+    }
+    free.forEach((f) => f.cands.forEach((c) => (c.late = shiftLateness(c.shift, f.ds))))
     let order = []
     if (hasTurn(emp)) {
-      if (!emp.rotateFrom) anchors[emp.vat] = opts.anchors?.[emp.vat] || defaultRotateFrom(emp, monday)
+      // A rest taken in the days before is this week's turn
+      const taken = fixed.length && dates.find((ds, d) => done(ds) && data.planning.rotatingRest.includes(d) && base[key(emp, ds)]?.type === 'AN')
+      if (!emp.rotateFrom) anchors[emp.vat] = opts.anchors?.[emp.vat] || taken || defaultRotateFrom(emp, monday)
       order = rotationOrder(monday, emp.rotateFrom || anchors[emp.vat])
     }
     // The days to be left empty: an open Sunday, then the ones whose turn it is
@@ -815,7 +866,7 @@ function generateWeek(weekStart, opts = {}) {
         .forEach((f) => (f.turn = true))
     // Mornings against evenings this week has already
     const side = dates.reduce((n, ds) => n + (specialSunday(ds) ? 0 : Math.sign(shiftLateness(base[key(emp, ds)], ds))), 0)
-    return { emp, dates, free, recent, past, debt, leaving, target, order, side }
+    return { emp, dates, free, recent, past, debt, leaving, target, order, side, fixed, plan }
   })
   // Saturdays: against the average of whoever can work this one. With little history
   // the count is scaled up, so a new employee does not get them all.
@@ -834,7 +885,7 @@ function generateWeek(weekStart, opts = {}) {
     const cov = coverageForDate(ds, base)
     for (let i = 0; i < DAY_SLOTS; i++) {
       // Next Monday is not being planned, so it only counts as spill space
-      required[d * DAY_SLOTS + i] = d < 7 && !specialSunday(ds) ? req[i] : 0
+      required[d * DAY_SLOTS + i] = d < 7 && !specialSunday(ds) && !done(ds) ? req[i] : 0
       startCov[d * DAY_SLOTS + i] = cov[i]
     }
   })
@@ -845,7 +896,7 @@ function generateWeek(weekStart, opts = {}) {
     const need = new Array(total).fill(0)
     const start = new Array(total).fill(0)
     dates.forEach((ds, d) => {
-      const open = specialSunday(ds) ? null : getOpenInterval(ds)
+      const open = specialSunday(ds) || done(ds) ? null : getOpenInterval(ds)
       if (open) _addInterval(need, open.start + d * DAY_MIN, open.end + d * DAY_MIN, 1)
     })
     for (let d = -1; d < 7; d++)
@@ -857,6 +908,7 @@ function generateWeek(weekStart, opts = {}) {
 
   // The same hours for all mornings of the week, and for all evenings
   const habitOf = (a, b) => (a.shift.start === b.shift.start || a.late * b.late < 0 ? 0 : HABIT)
+  const fixedHabit = (p, c) => p.fixed.reduce((n, o) => n + habitOf(o, c), 0)
   const mixOf = (p, cs) => {
     const diff = cs.reduce((n, c) => n + Math.sign(c.late), p.side)
     return MIX * (diff * diff + cs.filter((c) => !c.late).length)
@@ -959,7 +1011,7 @@ function generateWeek(weekStart, opts = {}) {
           const mates = placed.filter((y) => y !== x && y.p === x.p)
           const others = new Set(mates.map((y) => y.f))
           // Same hours every day, as long as it does not leave anyone missing
-          const habit = (c) => mates.reduce((n, y) => n + habitOf(y.c, c), 0) + mixOf(x.p, [...mates.map((y) => y.c), c])
+          const habit = (c) => mates.reduce((n, y) => n + habitOf(y.c, c), fixedHabit(x.p, c)) + mixOf(x.p, [...mates.map((y) => y.c), c])
           // Balanced mornings and evenings: grows with the distance from an equal share
           const sum = mates.reduce((n, y) => n + y.c.late, x.p.past.late)
           const fair = (c, f) => (sum + c.late) ** 2 + (f.d === 5 ? SAT_FAIR * x.p.satBias : 0) + (f.turn ? TURN : 0)
@@ -991,7 +1043,10 @@ function generateWeek(weekStart, opts = {}) {
       const own = (p) => {
         const cs = placed.filter((x) => x.p === p).map((x) => x.c)
         let sum = mixOf(p, cs) + cs.reduce((n, c) => n + c.late, p.past.late) ** 2
-        cs.forEach((c, i) => cs.slice(i + 1).forEach((o) => (sum += habitOf(c, o))))
+        cs.forEach((c, i) => {
+          sum += fixedHabit(p, c)
+          cs.slice(i + 1).forEach((o) => (sum += habitOf(c, o)))
+        })
         return sum
       }
       const group = (p) => (groups.has(p.emp.coverGroup) ? p.emp.coverGroup : '')
@@ -1042,6 +1097,7 @@ function generateWeek(weekStart, opts = {}) {
       }
       const unplaced = left.reduce((n, p) => n + p.need, 0)
       placed.forEach((x, n) => {
+        spread += fixedHabit(x.p, x.c)
         for (let m = n + 1; m < placed.length; m++)
           if (placed[m].p === x.p) spread += habitOf(placed[m].c, x.c)
       })
@@ -1110,14 +1166,16 @@ function generateWeek(weekStart, opts = {}) {
   }
 
   const result = best.trial
-  _staffSpecialSunday(dates[6], result, warnings)
+  if (!done(dates[6])) _staffSpecialSunday(dates[6], result, warnings)
   const rows = []
   best.left.forEach((p) => {
     const { emp } = p
     // Days left empty: rest (Sunday/closed days first, up to 2), then non-work
     const empty = dates.filter((ds) => isEmployed(emp, ds) && !result[key(emp, ds)] && !holidayNotRest(emp.vat, ds))
-    let rests = dates.filter((ds) => !specialSunday(ds) && result[key(emp, ds)]?.type === 'AN').length
+    // An empty cell of the days before stays empty and was a day off
+    let rests = dates.filter((ds) => !specialSunday(ds) && (result[key(emp, ds)]?.type === 'AN' || (done(ds) && empty.includes(ds)))).length
     empty
+      .filter((ds) => !done(ds))
       .sort((a, b) => (getOpenInterval(a) ? 1 : 0) - (getOpenInterval(b) ? 1 : 0) || b.localeCompare(a))
       .forEach((ds) => {
         const fullTime = Number(emp.weekWorkingHours || 40) >= 40
@@ -1139,7 +1197,7 @@ function generateWeek(weekStart, opts = {}) {
       if (specialSunday(ds)) sunday = shiftTotalHours(s)
       else if (isWorkingType(s)) hours += shiftTotalHours(s)
       // Empty = a holiday that took a working day. An open one only does so for 5-day staff.
-      else if (isPaidOrUnpaidAbsence(s) || (!s && isEmployed(emp, ds) && (!getOpenInterval(ds) || Number(emp.weekWorkingDays || 5) >= 5))) credited += dailyMinutes(emp)[0] / 60
+      else if (isPaidOrUnpaidAbsence(s) || (!s && isEmployed(emp, ds) && holidayNotRest(emp.vat, ds) && (!getOpenInterval(ds) || Number(emp.weekWorkingDays || 5) >= 5))) credited += dailyMinutes(emp)[0] / 60
     })
     hours = Math.round(hours * 100) / 100
     credited = Math.round(credited * 100) / 100
@@ -1155,7 +1213,7 @@ function generateWeek(weekStart, opts = {}) {
     // Not for whoever can only work the one or the other
     if (Math.abs(m - e) > 1 && can(-1) && can(1)) warnings.push(`${name}: ${m} πρωινές και ${e} απογευματινές μέσα στην εβδομάδα`)
     const turn = p.order.length ? result[key(emp, dates[p.order[0]])] : null
-    if (p.order.length && hours && !p.leaving && !(turn?.type === 'AN' || isNonWorkingType(turn)))
+    if (p.order.length && hours && !p.leaving && !done(dates[p.order[0]]) && !(turn?.type === 'AN' || isNonWorkingType(turn)))
       warnings.push(`${name}: το κυλιόμενο ρεπό δεν μπήκε στη σειρά του (${DAY_ABBREV[p.order[0]]})`)
     const debtAfter = sundayRestDebt(emp.vat, monday, result)
     if (debtAfter && !debtAfter.ok) warnings.push(`${name}: ${sundayDebtText(debtAfter)}`)
@@ -1166,17 +1224,18 @@ function generateWeek(weekStart, opts = {}) {
 
   if (getOpenInterval(dates[6]) && !data.employees.some((e) => isWorkingType(result[key(e, dates[6])])))
     warnings.push(`Κυ ${dates[6]}: ανοιχτά αλλά δεν μπήκε κανείς (σταθερά ρεπό, άδειες, διαθεσιμότητα ή αναπαύσεις)`)
-  dates.forEach((ds) =>
+  const planned = dates.filter((ds) => !done(ds))
+  planned.forEach((ds) =>
     shortagesForDate(ds, result).forEach((s) =>
       warnings.push(`${DAY_ABBREV[_dowOf(ds)]} ${ds} ${shortageText(s)} — ${explainShortage(ds, s, result)}`),
     ),
   )
   groups.forEach((g, name) => {
-    const list = dates.map((ds) => [ds, groupGaps(g.members, ds, result)]).filter(([, gaps]) => gaps.length)
+    const list = planned.map((ds) => [ds, groupGaps(g.members, ds, result)]).filter(([, gaps]) => gaps.length)
     if (list.length) warnings.push(`Ομάδα ${name}, δεν υπάρχει κανείς: ${list.map(([ds, gaps]) => `${DAY_ABBREV[_dowOf(ds)]} ${groupGapsText(gaps)}`).join(' · ')}`)
   })
   const supply = _hoursSupply(dates, result)
-  if (supply.need > supply.have && dates.some((ds) => shortagesForDate(ds, result).length))
+  if (supply.need > supply.have && planned.some((ds) => shortagesForDate(ds, result).length))
     warnings.push(`Δεν φτάνουν οι ώρες της εβδομάδας: οι ζώνες χρειάζονται ${supply.need} ανθρωποώρες, οι συμβάσεις δίνουν ${supply.have}`)
 
   const shifts = {}

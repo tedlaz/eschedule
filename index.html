@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>eSchedule</title>
+  <link rel="icon" type="image/png" href="favicon.png">
   <script>
     // Before the first paint
     const THEMES = ['dark', 'pastel', 'light']
@@ -18,7 +19,7 @@
       try { localStorage.setItem('eschedule_theme', root.dataset.theme) } catch { }
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=b69dd0d52a">
+  <link rel="stylesheet" href="style.css?v=4bbafa38f3">
   <style>
     /* ─── Toolbar ──────────────────────────────────────────────────── */
     .toolbar {
@@ -537,8 +538,8 @@
     }
 
   </style>
-  <link rel="stylesheet" href="theme.css?v=b69dd0d52a">
-  <script src="xlsx.full.min.js?v=b69dd0d52a"></script>
+  <link rel="stylesheet" href="theme.css?v=4bbafa38f3">
+  <script src="xlsx.full.min.js?v=4bbafa38f3"></script>
 </head>
 
 <body>
@@ -865,6 +866,9 @@
       <h2>🪄 Αυτόματο πρόγραμμα εβδομάδας</h2>
       <label class="plan-row">Εβδομάδες
         <select id="genWeeks" onchange="runGenerator()"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label class="plan-row">Συνέχεια από
+        <select id="genFrom" onchange="runGenerator()"></select>
+        <span class="hint">Οι προηγούμενες ημέρες μένουν όπως είναι και υπολογίζονται.</span></label>
       <label class="plan-row"><input type="checkbox" id="genReplaceShifts" onchange="runGenerator()"> Αντικατάσταση υπαρχουσών βαρδιών</label>
       <label class="plan-row"><input type="checkbox" id="genReplaceRest" onchange="runGenerator()"> Αντικατάσταση υπαρχόντων ρεπό (εκτός σταθερών)</label>
       <div id="generatorPreview" style="overflow-x:auto"></div>
@@ -898,28 +902,28 @@
   <!-- ═══════════════════════════════════════════════════════════════
      SCRIPTS  (order matters — dependencies first)
      ═══════════════════════════════════════════════════════════════ -->
-  <script src="config.js?v=b69dd0d52a"></script>
-  <script src="adeies.js?v=b69dd0d52a"></script>
-  <script src="argies.js?v=b69dd0d52a"></script>
-  <script src="app-state.js?v=b69dd0d52a"></script>
-  <script src="date-utils.js?v=b69dd0d52a"></script>
-  <script src="data-storage.js?v=b69dd0d52a"></script>
-  <script src="payroll.js?v=b69dd0d52a"></script>
-  <script src="hours-calc.js?v=b69dd0d52a"></script>
-  <script src="shift-helpers.js?v=b69dd0d52a"></script>
-  <script src="employees.js?v=b69dd0d52a"></script>
-  <script src="shifts.js?v=b69dd0d52a"></script>
-  <script src="planning.js?v=b69dd0d52a"></script> <!-- business hours, staffing demand, weekly generator -->
+  <script src="config.js?v=4bbafa38f3"></script>
+  <script src="adeies.js?v=4bbafa38f3"></script>
+  <script src="argies.js?v=4bbafa38f3"></script>
+  <script src="app-state.js?v=4bbafa38f3"></script>
+  <script src="date-utils.js?v=4bbafa38f3"></script>
+  <script src="data-storage.js?v=4bbafa38f3"></script>
+  <script src="payroll.js?v=4bbafa38f3"></script>
+  <script src="hours-calc.js?v=4bbafa38f3"></script>
+  <script src="shift-helpers.js?v=4bbafa38f3"></script>
+  <script src="employees.js?v=4bbafa38f3"></script>
+  <script src="shifts.js?v=4bbafa38f3"></script>
+  <script src="planning.js?v=4bbafa38f3"></script> <!-- business hours, staffing demand, weekly generator -->
 
-  <script src="schedule.js?v=b69dd0d52a"></script> <!-- provides ensureRestShiftsForWeek, copyPreviousWeekToCurrentWeek -->
-  <script src="timeline.js?v=b69dd0d52a"></script> <!-- day-level timeline modal + drag handlers -->
-  <script src="import-data.js?v=b69dd0d52a"></script> <!-- importSchedule / importXlsxScheduleFile / mergeImportedState -->
-  <script src="print-schedule.js?v=b69dd0d52a"></script>
-  <script src="grid.js?v=b69dd0d52a"></script> <!-- overrides renderAll() and renderTimeline() -->
-  <script src="selection.js?v=b69dd0d52a"></script> <!-- multi-cell Ctrl+click selection -->
-  <script src="planning-ui.js?v=b69dd0d52a"></script> <!-- planning settings + generator preview -->
-  <script src="date-input.js?v=b69dd0d52a"></script> <!-- date fields as DD/MM/YYYY -->
-  <script src="fx.js?v=b69dd0d52a"></script> <!-- motion only, wraps the render functions -->
+  <script src="schedule.js?v=4bbafa38f3"></script> <!-- provides ensureRestShiftsForWeek, copyPreviousWeekToCurrentWeek -->
+  <script src="timeline.js?v=4bbafa38f3"></script> <!-- day-level timeline modal + drag handlers -->
+  <script src="import-data.js?v=4bbafa38f3"></script> <!-- importSchedule / importXlsxScheduleFile / mergeImportedState -->
+  <script src="print-schedule.js?v=4bbafa38f3"></script>
+  <script src="grid.js?v=4bbafa38f3"></script> <!-- overrides renderAll() and renderTimeline() -->
+  <script src="selection.js?v=4bbafa38f3"></script> <!-- multi-cell Ctrl+click selection -->
+  <script src="planning-ui.js?v=4bbafa38f3"></script> <!-- planning settings + generator preview -->
+  <script src="date-input.js?v=4bbafa38f3"></script> <!-- date fields as DD/MM/YYYY -->
+  <script src="fx.js?v=4bbafa38f3"></script> <!-- motion only, wraps the render functions -->
 
   <script>
     // ─── App Initialisation ────────────────────────────────────────────────
