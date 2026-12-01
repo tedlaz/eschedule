@@ -81,10 +81,11 @@ function renderGrid() {
     d.setDate(d.getDate() + i)
     return dayAxis(formatDate(d))
   })
-  const EMP_W = 14
+  // Room for a name at any width (% of the table, which is redrawn on resize)
+  const EMP_W = Math.max(14, Math.min(24, ((window.innerWidth < 600 ? 130 : 190) / (table.offsetWidth || 1400)) * 100))
   const cols = dayColumnWidths(axes, 100 - EMP_W)
   let html =
-    `<colgroup><col style="width:${EMP_W}%">${cols.map((w) => `<col style="width:${w.toFixed(3)}%">`).join('')}</colgroup>` +
+    `<colgroup><col style="width:${EMP_W.toFixed(3)}%">${cols.map((w) => `<col style="width:${w.toFixed(3)}%">`).join('')}</colgroup>` +
     '<thead><tr><th class="emp-col" style="cursor:pointer" onclick="openEmployeeListModal()" title="Διαχείριση εργαζομένων"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.5-6s5.9 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3.2 2.600 3.500 5.500"/></svg>Εργαζόμενοι</th>'
   for (let i = 0; i < 7; i++) {
     const dayDate = new Date(viewStart)

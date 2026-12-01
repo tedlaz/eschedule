@@ -310,8 +310,8 @@ td.emp-name-cell:focus-within .del-emp { opacity: 1; }
 }
 
 /* ─── Shift bars: one flat colour each ─────────────────────────── */
-#scheduleTable .bar { height: 28px; }
-#scheduleTable .seg { line-height: 28px; }
+#scheduleTable .bar { height: 20px; }
+#scheduleTable .seg { line-height: 20px; }
 
 .seg-work,
 .seg-tel,
@@ -370,7 +370,7 @@ td.emp-name-cell:focus-within .del-emp { opacity: 1; }
 .at-wall * { cursor: not-allowed !important; }
 
 .seg-over {
-  height: 6px;
+  height: 4px;
 }
 
 .seg-over .timeline-segment { border-top: 1px solid #fff; }
@@ -806,7 +806,7 @@ input[type='radio'] { accent-color: #2b659b; }
 }
 
 /* Edit mode. Off: nothing in the grid or the day popup looks editable */
-#editModeBtn[aria-pressed="true"] { background: var(--brand); color: #fff; }
+#editModeBtn[aria-pressed="true"] { background: #c0392b; color: #fff; }
 body:not(.edit-mode) #clearWeekBtn { display: none; }
 .edit-mode #scheduleTable td.day-cell:has(.bar-empty) { cursor: cell; }
 body:not(.edit-mode) :is(.seg-drag, .timeline-shift-bar, .timeline-clickable, #scheduleTable td.day-cell) { cursor: default; }
@@ -851,3 +851,17 @@ body:not(.edit-mode) :is(.seg-drag, .timeline-shift-bar) .drag-handle { display:
 .cell-menu details > button { padding-left: 20px; }
 
 #printBtn { margin-left: 14px; }
+
+/* Names are always whole, and stay in place when the grid scrolls sideways */
+#scheduleTable .emp-name { overflow: visible; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+#scheduleTable :is(th.emp-col, td.emp-name-cell, td.day-total:first-child) { position: sticky; left: -1px; z-index: 6; }
+/* Collapsed borders stay behind when a cell sticks: cover their place too */
+#scheduleTable :where(th.emp-col, td.emp-name-cell, td.day-total:first-child) { box-shadow: 0 0 0 1.5px #c3cfdc; }
+#scheduleTable :is(th.emp-col, td.emp-name-cell, td.day-total:first-child)::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 1px;
+  background: #8a9bb0;
+  pointer-events: none;
+}
